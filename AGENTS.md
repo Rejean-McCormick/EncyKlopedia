@@ -1,5 +1,12 @@
 ## Référence documentaire enrichie V8 / instructions aux IA (17 novembre 2026)
 
+<!-- kOA-multilingual-resume-20261128:begin -->
+## Reprise production multilingue — lire en premier (28 novembre 2026)
+
+Lire le [guide de reprise daté](docs/ai/REPRISE_PRODUCTION_MULTILINGUE_2026-11-28.md) **avant toute intervention sur les langues ou les articles** : parcours natifs, registres et orchestrateur Spek, preuves privées Agriculture FR/EN, écarts restants. Les états précédents sont historiques; les contrats propriétaires prévalent. Réutiliser avant de développer; vérifier la lacune réelle. Aucune admission, activation ou publication automatique.
+<!-- kOA-multilingual-resume-20261128:end -->
+
+
 **À lire en priorité pour toute nouvelle conversation :** [référence enrichie EncyK V8 et IA](docs/v32/docs/11_REFERENCE_V8_IA/00_INDEX.md), puis [règles locales aux agents](docs/v32/docs/11_REFERENCE_V8_IA/AGENTS.md) et [passation à une nouvelle IA](docs/v32/docs/11_REFERENCE_V8_IA/12_PASSATION_IA.md).
 
 Ce dépôt snapshot contient le **noyau V32.2 et les docs V7**, alors que la **distribution autonome V8** a été livrée séparément. Ne pas annoncer que le code V8 se trouve ici sans vérifier son ZIP. Le reste de cette page reste valable pour les contraintes V32.2 et l'historique. Les 88 branches UNESCO sont le périmètre visé ; l'expression « 87 restantes » dans des documents historiques ne doit pas être reprise comme état d'un registre V8 neuf. **Aucune tâche documentaire ne lance de production ni ne modifie le canon.**
