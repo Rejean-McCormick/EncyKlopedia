@@ -1,3 +1,7 @@
+<!-- koa-multilingual-v6-20261129:begin -->
+> **Référence de développement multilingue :** [Architecture multilingue du dépôt](docs/MULTILINGUE_ARCHITECTURE.md). Elle décrit le fonctionnement cible achevé et prévaut sur les anciennes orientations linguistiques. Les [adaptations et vérifications du code](docs/CODE_A_METTRE_A_JOUR_MULTILINGUE.md) sont suivies séparément. Les états de version, preuves historiques, verrous et contrats d’exécution propriétaires restent inchangés.
+<!-- koa-multilingual-v6-20261129:end -->
+
 ## Documentation enrichie et état des générations — 17 novembre 2026
 
 **Entrée principale pour comprendre l'écosystème et reprendre avec une IA :** [Guide V8/IA enrichi](docs/v32/docs/11_REFERENCE_V8_IA/00_INDEX.md). Pour le fonctionnement exact du **noyau V32.2 présent dans ce dépôt**, le README historique ci-dessous et `encyk_v32/` restent des références. Pour le **workflow V8 autonome** (campagnes et station), consulter le guide enrichi et vérifier **l'archive V8 distribuée séparément**, absente de ce snapshot du dépôt.

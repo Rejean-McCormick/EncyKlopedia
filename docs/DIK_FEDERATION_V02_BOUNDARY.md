@@ -1,3 +1,7 @@
+<!-- kOA-dik-v6-cible-20261128:begin -->
+> **Architecture cible kOA / diK V6 — 28 novembre 2026.** Lire [la cible de ce dépôt](ARCHITECTURE_CIBLE_DIK_V6.md). Wikidata exhaustif est le socle de diK ; les 14 langues de référence et l’alignement namespacé constituent la cible, non une activation. Les états de version et contrats ci-dessous restent applicables à l’exécution jusqu’à leur révision explicite.
+<!-- kOA-dik-v6-cible-20261128:end -->
+
 # EncyK / diK semantic federation — read-only boundary (2026-11-24)
 
 **DOCUMENTED candidate interoperation, not V8 runtime qualification.**
