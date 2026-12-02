@@ -1,3 +1,9 @@
+<!-- encyk-production-v8152:begin -->
+> **Référence de production V8.15.2 — 1er décembre 2026 :** [lire en premier](production_v8152/00_INDEX.md).
+> Ce dépôt contient le noyau V32.2. Le guide décrit la Station autonome distribuée séparément ; il ne signifie pas que son code a été porté ici. Les contrats propriétaires et l’architecture multilingue restent applicables.
+> Les informations historiques ci-dessous sont conservées ; pour la Station actuelle, suivre le nouveau guide.
+<!-- encyk-production-v8152:end -->
+
 <!-- koa-multilingual-v6-20261129:begin -->
 > **Référence de développement multilingue :** [Architecture multilingue du dépôt](MULTILINGUE_ARCHITECTURE.md). Elle décrit le fonctionnement cible achevé et prévaut sur les anciennes orientations linguistiques. Les [adaptations et vérifications du code](CODE_A_METTRE_A_JOUR_MULTILINGUE.md) sont suivies séparément. Les états de version, preuves historiques, verrous et contrats d’exécution propriétaires restent inchangés.
 <!-- koa-multilingual-v6-20261129:end -->
