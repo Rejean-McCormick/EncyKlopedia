@@ -1,0 +1,102 @@
+{
+  "scope": "Synthetic Linux/Windows fixture; baseline inserted directly (not historic acquisitions), ten actual native return ZIPs processed by Station queue, concurrent read-only standard SmartAudit; no real corpus or browser.",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "sqlite": "3.46.1",
+  "baseline_assertions": 400000,
+  "baseline_seconds": 44.829,
+  "facts_per_return": 1000,
+  "returns": 10,
+  "accepted": 10000,
+  "invalid": 0,
+  "return_zip_bytes": 65427,
+  "prepare_and_stage_seconds": 0.713,
+  "queue_and_audit_elapsed_seconds": 4.852,
+  "operation_timings": [
+    {
+      "kind": "discover",
+      "status": "DONE",
+      "timing": {
+        "elapsed_seconds": 0.881082,
+        "finished_utc": "2026-12-03T19:10:25.185479+00:00",
+        "started_utc": "2026-12-03T19:10:24.304404+00:00"
+      }
+    },
+    {
+      "kind": "returns",
+      "status": "DONE",
+      "timing": {
+        "elapsed_seconds": 2.430598,
+        "finished_utc": "2026-12-03T19:10:24.295934+00:00",
+        "started_utc": "2026-12-03T19:10:21.865350+00:00"
+      }
+    }
+  ],
+  "concurrent_audits": [
+    {
+      "elapsed_seconds": 4.851899,
+      "claims": 400000,
+      "integrity": [
+        "ok"
+      ],
+      "anomalies": 0,
+      "foreign_keys": 0
+    }
+  ],
+  "final_counts": {
+    "branches": 88,
+    "concepts": 4500,
+    "nodes": 1010,
+    "sources": 11,
+    "candidates": 11,
+    "claims": 410000,
+    "evidence": 410000,
+    "occurrences": 410000,
+    "missions": 11,
+    "reservations": 0,
+    "issues": 0,
+    "receipts": 10
+  },
+  "final_integrity": [
+    "ok"
+  ],
+  "final_anomalies": [],
+  "indexed_plans": {
+    "claim_exact": [
+      [
+        2,
+        0,
+        0,
+        "SEARCH claims USING COVERING INDEX sqlite_autoindex_claims_1 (id=?)"
+      ]
+    ],
+    "proof_exact": [
+      [
+        3,
+        0,
+        0,
+        "SEARCH evidence USING INDEX sqlite_autoindex_evidence_2 (claim=? AND source=? AND offset=? AND quote=?)"
+      ]
+    ],
+    "occurrences_by_claim": [
+      [
+        3,
+        0,
+        0,
+        "SEARCH occurrences USING INDEX occurrences_claim (claim=?)"
+      ]
+    ],
+    "reverse_entity": [
+      [
+        3,
+        0,
+        0,
+        "SEARCH claims USING INDEX claim_object (<expr>=?)"
+      ]
+    ]
+  },
+  "peak_process_rss_bytes": 126447616,
+  "database_bytes": 833527808,
+  "queue_priority": "returns before discovery",
+  "publication_authorized": false
+}

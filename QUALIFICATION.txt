@@ -1,0 +1,147 @@
+test_admissibility_explains_reservation_and_missing_index (test_dev3.Dev3.test_admissibility_explains_reservation_and_missing_index) ... ok
+test_ambiguous_locator_and_boolean_type (test_dev3.Dev3.test_ambiguous_locator_and_boolean_type) ... ok
+test_bad_hash_and_wrong_job_no_mutation (test_dev3.Dev3.test_bad_hash_and_wrong_job_no_mutation) ... ok
+test_concentrated_ten_real_packs (test_dev3.Dev3.test_concentrated_ten_real_packs) ... ok
+test_counter_report_pinned_material (test_dev3.Dev3.test_counter_report_pinned_material) ... ok
+test_crash_before_and_after_receipt (test_dev3.Dev3.test_crash_before_and_after_receipt) ... ok
+test_dedicated_ten_out_of_order (test_dev3.Dev3.test_dedicated_ten_out_of_order) ... ok
+test_explicit_sent_cancel_and_late_return (test_dev3.Dev3.test_explicit_sent_cancel_and_late_return) ... ok
+test_foreign_and_corrupt_registry (test_dev3.Dev3.test_foreign_and_corrupt_registry) ... ok
+test_guard_refuses_anomalous_unlock (test_dev3.Dev3.test_guard_refuses_anomalous_unlock) ... ok
+test_http_mime_and_scope (test_dev3.Dev3.test_http_mime_and_scope) ... ok
+test_idle_refill_no_loop_unassigned_exhausted (test_dev3.Dev3.test_idle_refill_no_loop_unassigned_exhausted) ... ok
+test_incompatible_assertions_remain_private (test_dev3.Dev3.test_incompatible_assertions_remain_private) ... ok
+test_issue_export_and_csv_neutralized (test_dev3.Dev3.test_issue_export_and_csv_neutralized) ... ok
+test_missing_staging_remains_retryable (test_dev3.Dev3.test_missing_staging_remains_retryable) ... ok
+test_noise_mixed_type_and_reserved (test_dev3.Dev3.test_noise_mixed_type_and_reserved) ... ok
+test_noise_ten_scope_partial_failure (test_dev3.Dev3.test_noise_ten_scope_partial_failure) ... ok
+test_noisy_ready_renewal_with_active_rules (test_dev3.Dev3.test_noisy_ready_renewal_with_active_rules) ... ok
+test_objective_and_demo_export_no_stop (test_dev3.Dev3.test_objective_and_demo_export_no_stop) ... ok
+test_oversized_article_alone (test_dev3.Dev3.test_oversized_article_alone) ... ok
+test_pagination_inverse_proof (test_dev3.Dev3.test_pagination_inverse_proof) ... ok
+test_reference_compile_explicit_inputs (test_dev3.Dev3.test_reference_compile_explicit_inputs) ... ok
+test_report_scope_and_csv_formula (test_dev3.Dev3.test_report_scope_and_csv_formula) ... ok
+test_retry_hold_and_blocked_reason (test_dev3.Dev3.test_retry_hold_and_blocked_reason) ... ok
+test_same_page_different_revision_reserved (test_dev3.Dev3.test_same_page_different_revision_reserved) ... ok
+test_sel_300_and_short_reason (test_dev3.Dev3.test_sel_300_and_short_reason) ... ok
+test_sixty_article_limit (test_dev3.Dev3.test_sixty_article_limit) ... ok
+test_ten_return_queue_and_concurrent_audit (test_dev3.Dev3.test_ten_return_queue_and_concurrent_audit) ... ok
+test_two_revisions_one_claim_two_proofs (test_dev3.Dev3.test_two_revisions_one_claim_two_proofs) ... ok
+test_verify_backup_corruption (test_dev3.Dev3.test_verify_backup_corruption) ... ok
+test_write_guard_disk_full_and_unlock (test_dev3.Dev3.test_write_guard_disk_full_and_unlock) ... ok
+test_zip_duplicate_and_expansion_limit (test_dev3.Dev3.test_zip_duplicate_and_expansion_limit) ... ok
+test_audit_details_redaction_and_hashes (test_dev4.Dev4.test_audit_details_redaction_and_hashes) ... ok
+test_batch_crash_before_publication_is_retryable (test_dev4.Dev4.test_batch_crash_before_publication_is_retryable) ... ok
+test_batch_crash_preserves_seal_and_ordinal (test_dev4.Dev4.test_batch_crash_preserves_seal_and_ordinal) ... ok
+test_browser_daily_flow_and_xss (test_dev4.Dev4.test_browser_daily_flow_and_xss) ... skipped 'Chromium local loopback blocked by environment administrator policy'
+test_crash_during_refill_after_pack_publication (test_dev4.Dev4.test_crash_during_refill_after_pack_publication) ... ok
+test_discovery_cooperative_yield_and_cursor_replay (test_dev4.Dev4.test_discovery_cooperative_yield_and_cursor_replay) ... ok
+test_fulltext_library_search_and_literal_query (test_dev4.Dev4.test_fulltext_library_search_and_literal_query) ... ok
+test_konstellation_pinned_traceability_schema (test_dev4.Dev4.test_konstellation_pinned_traceability_schema) ... ok
+test_maturity_signals_distinct_facets_and_review (test_dev4.Dev4.test_maturity_signals_distinct_facets_and_review) ... ok
+test_reuse_explicit_provenance_and_revision (test_dev4.Dev4.test_reuse_explicit_provenance_and_revision) ... ok
+test_section_coverage_first_heading_and_prior (test_dev4.Dev4.test_section_coverage_first_heading_and_prior) ... ok
+test_shutdown_rejects_direct_write_and_queued_work (test_dev4.Dev4.test_shutdown_rejects_direct_write_and_queued_work) ... ok
+test_cli_default_library_install_contract (test_dev5.Dev5.test_cli_default_library_install_contract) ... ok
+test_clipboard_payload_and_pinned_transfer (test_dev5.Dev5.test_clipboard_payload_and_pinned_transfer) ... ok
+test_deep_audit_sections_and_scope (test_dev5.Dev5.test_deep_audit_sections_and_scope) ... ok
+test_external_count_refuses_unindexed_or_incomplete (test_dev5.Dev5.test_external_count_refuses_unindexed_or_incomplete) ... ok
+test_full_reference_exact_locator_plain_and_missing (test_dev5.Dev5.test_full_reference_exact_locator_plain_and_missing) ... ok
+test_http_clipboard_scope_and_hash (test_dev5.Dev5.test_http_clipboard_scope_and_hash) ... ok
+test_mesh_prolific_person_keyset_and_budget (test_dev5.Dev5.test_mesh_prolific_person_keyset_and_budget) ... ok
+test_mesh_yield_preserves_exact_cursor (test_dev5.Dev5.test_mesh_yield_preserves_exact_cursor) ... ok
+test_operation_timing_and_discovery_audit (test_dev5.Dev5.test_operation_timing_and_discovery_audit) ... ok
+test_seed_multilingual_search_and_measured_count (test_dev5.Dev5.test_seed_multilingual_search_and_measured_count) ... ok
+test_audit_admissibility_exact_and_scope (test_dev6.Dev6.test_audit_admissibility_exact_and_scope) ... ok
+test_audit_manifest_observations_and_receipts (test_dev6.Dev6.test_audit_manifest_observations_and_receipts) ... ok
+test_audit_missing_reference_and_library (test_dev6.Dev6.test_audit_missing_reference_and_library) ... ok
+test_terrain_probe_isolated_and_redacted (test_dev6.Dev6.test_terrain_probe_isolated_and_redacted) ... references OK
+seed OK
+discovery OK
+sample_xml OK
+library OK
+raw_wikidata UNAVAILABLE
+ok
+test_corrupt_staging_preserves_deposit_and_locks (test_dev7.Dev7.test_corrupt_staging_preserves_deposit_and_locks) ... ok
+test_http_batch_resume_and_explicit_partial (test_dev7.Dev7.test_http_batch_resume_and_explicit_partial) ... ok
+test_independent_return_latency_scope_and_privacy (test_dev7.Dev7.test_independent_return_latency_scope_and_privacy) ... ok
+test_resume_batch_missing_ordinals_after_restart (test_dev7.Dev7.test_resume_batch_missing_ordinals_after_restart) ... ok
+test_sealed_duplicate_retry_not_blocked_by_open_batch (test_dev7.Dev7.test_sealed_duplicate_retry_not_blocked_by_open_batch) ... ok
+test_terrain_optional_browser_and_load_statuses (test_dev7.Dev7.test_terrain_optional_browser_and_load_statuses) ... references OK
+seed OK
+discovery OK
+sample_xml OK
+library OK
+raw_wikidata UNAVAILABLE
+browser_fixture NOT_EXECUTED
+synthetic_load OK
+ok
+test_batch_incomplete_and_duplicate (test_extended.Extended.test_batch_incomplete_and_duplicate) ... ok
+test_complement_guard (test_extended.Extended.test_complement_guard) ... ok
+test_context_identity_refused (test_extended.Extended.test_context_identity_refused) ... ok
+test_counter_analysis_export (test_extended.Extended.test_counter_analysis_export) ... ok
+test_deep_evidence_corruption (test_extended.Extended.test_deep_evidence_corruption) ... ok
+test_different_proof_same_claim (test_extended.Extended.test_different_proof_same_claim) ... ok
+test_discovery_pause_and_wrong_scope (test_extended.Extended.test_discovery_pause_and_wrong_scope) ... ok
+test_foreign_source_prevents_completion (test_extended.Extended.test_foreign_source_prevents_completion) ... ok
+test_full_backup_artifact (test_extended.Extended.test_full_backup_artifact) ... ok
+test_grouped_transport (test_extended.Extended.test_grouped_transport) ... ok
+test_invented_route_refused (test_extended.Extended.test_invented_route_refused) ... ok
+test_library_compile_stable (test_extended.Extended.test_library_compile_stable) ... ok
+test_missing_reservation_audit (test_extended.Extended.test_missing_reservation_audit) ... ok
+test_no_hidden_focus_684 (test_extended.Extended.test_no_hidden_focus_684) ... ok
+test_no_implicit_canonical (test_extended.Extended.test_no_implicit_canonical) ... ok
+test_noise_renew_ready_only (test_extended.Extended.test_noise_renew_ready_only) ... ok
+test_noise_subclass_batch (test_extended.Extended.test_noise_subclass_batch) ... ok
+test_park_resume_import (test_extended.Extended.test_park_resume_import) ... ok
+test_private_projection_federation (test_extended.Extended.test_private_projection_federation) ... ok
+test_quality_review_history_demo (test_extended.Extended.test_quality_review_history_demo) ... ok
+test_reference_unavailable (test_extended.Extended.test_reference_unavailable) ... ok
+test_repair_reject_scope (test_extended.Extended.test_repair_reject_scope) ... ok
+test_repair_sdk_roundtrip (test_extended.Extended.test_repair_sdk_roundtrip) ... ok
+test_route_alternative_decisions (test_extended.Extended.test_route_alternative_decisions) ... ok
+test_scoped_audit_manifest (test_extended.Extended.test_scoped_audit_manifest) ... ok
+test_seeded_mesh_expansion (test_extended.Extended.test_seeded_mesh_expansion) ... ok
+test_source_revision_conflict (test_extended.Extended.test_source_revision_conflict) ... ok
+test_statement_identity (test_extended.Extended.test_statement_identity) ... ok
+test_temporal_spatial (test_extended.Extended.test_temporal_spatial) ... ok
+test_audit (test_v9.V9.test_audit) ... ok
+test_authority (test_v9.V9.test_authority) ... ok
+test_backup (test_v9.V9.test_backup) ... ok
+test_bad_zip (test_v9.V9.test_bad_zip) ... ok
+test_cancel (test_v9.V9.test_cancel) ... ok
+test_capacity_overflow (test_v9.V9.test_capacity_overflow) ... ok
+test_catalog (test_v9.V9.test_catalog) ... ok
+test_collision_facets (test_v9.V9.test_collision_facets) ... ok
+test_concentrated (test_v9.V9.test_concentrated) ... ok
+test_config_unique (test_v9.V9.test_config_unique) ... ok
+test_coverage_contradiction (test_v9.V9.test_coverage_contradiction) ... ok
+test_cross_mission_collision (test_v9.V9.test_cross_mission_collision) ... ok
+test_cycle (test_v9.V9.test_cycle) ... ok
+test_deposit (test_v9.V9.test_deposit) ... ok
+test_discover (test_v9.V9.test_discover) ... ok
+test_existing_refused (test_v9.V9.test_existing_refused) ... ok
+test_global_reservation (test_v9.V9.test_global_reservation) ... ok
+test_http_station (test_v9.V9.test_http_station) ... ok
+test_invalid_date (test_v9.V9.test_invalid_date) ... ok
+test_link_route (test_v9.V9.test_link_route) ... ok
+test_materialize_human (test_v9.V9.test_materialize_human) ... ok
+test_noise_protects_alternative_and_reversible (test_v9.V9.test_noise_protects_alternative_and_reversible) ... ok
+test_noise_stale (test_v9.V9.test_noise_stale) ... ok
+test_orphan_staging_recovery (test_v9.V9.test_orphan_staging_recovery) ... ok
+test_pause_import (test_v9.V9.test_pause_import) ... ok
+test_preparing_recovery (test_v9.V9.test_preparing_recovery) ... ok
+test_quote_repair (test_v9.V9.test_quote_repair) ... ok
+test_real_sdk_build (test_v9.V9.test_real_sdk_build) ... ok
+test_return_conflict (test_v9.V9.test_return_conflict) ... ok
+test_scope_and_reserves (test_v9.V9.test_scope_and_reserves) ... ok
+test_seed (test_v9.V9.test_seed) ... ok
+test_sent_protected (test_v9.V9.test_sent_protected) ... ok
+test_transition (test_v9.V9.test_transition) ... ok
+test_two_lanes_out_of_order (test_v9.V9.test_two_lanes_out_of_order) ... ok
+test_wrong_generation (test_v9.V9.test_wrong_generation) ... ok
+
+----------------------------------------------------------------------
+Ran 128 tests in 52.717s
+
+OK (skipped=1)

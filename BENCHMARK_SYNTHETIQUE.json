@@ -1,0 +1,74 @@
+{
+  "scope": "Mesures synthétiques, pas de charge Windows réelle. Chaque mesure provient du journal de la livraison indiquée. Le benchmark DEV.3 a été exécuté pendant la révision; le schéma /2 est inchangé.",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "sqlite": "3.46.1",
+  "runs": [
+    {
+      "assertions": 10000,
+      "insert_seconds": 0.431,
+      "audit_seconds": 0.085,
+      "entity_lookup_seconds": 5.9e-05,
+      "entity_lookup_rows": 10,
+      "entity_plan": [
+        [
+          3,
+          0,
+          0,
+          "SEARCH claims USING INDEX claim_object (<expr>=?)"
+        ]
+      ],
+      "db_bytes": 18989056,
+      "wal_bytes": 0,
+      "integrity": [
+        "ok"
+      ],
+      "faceted_claims": 2474,
+      "delivery": "DEV.2"
+    },
+    {
+      "assertions": 100000,
+      "insert_seconds": 7.222,
+      "audit_seconds": 0.82,
+      "entity_lookup_seconds": 0.000538,
+      "entity_lookup_rows": 100,
+      "entity_plan": [
+        [
+          3,
+          0,
+          0,
+          "SEARCH claims USING INDEX claim_object (<expr>=?)"
+        ]
+      ],
+      "db_bytes": 157089792,
+      "wal_bytes": 0,
+      "integrity": [
+        "ok"
+      ],
+      "faceted_claims": 24714,
+      "delivery": "DEV.2"
+    },
+    {
+      "assertions": 400000,
+      "insert_seconds": 28.228,
+      "audit_seconds": 3.098,
+      "entity_lookup_seconds": 0.001081,
+      "entity_lookup_rows": 400,
+      "entity_plan": [
+        [
+          3,
+          0,
+          0,
+          "SEARCH claims USING INDEX claim_object (<expr>=?)"
+        ]
+      ],
+      "db_bytes": 619483136,
+      "wal_bytes": 0,
+      "integrity": [
+        "ok"
+      ],
+      "faceted_claims": 98843,
+      "delivery": "DEV.3 en développement (schéma natif /2)"
+    }
+  ]
+}

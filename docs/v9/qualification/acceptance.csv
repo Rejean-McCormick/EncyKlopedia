@@ -1,0 +1,77 @@
+﻿id;lot;domaine;scenario;attendu;statut
+Q01;L0;Sauvegarde;Registre initialisé, sauvegarde SQLite + manifeste;"Intégrité et empreintes ; registre actif inchangé";A_QUALIFIER
+Q02;L0;Registre neuf;Initialiser destination neuve;"Catalogue complet ; zéro assertion, candidat, mission, réservation";A_QUALIFIER
+Q03;L0;Isolation;Destination déjà existante ou génération incorrecte;Refus avant mutation;A_QUALIFIER
+Q04;L0;Mesh;Q5 confirmé, clé non confirmée, doublon;Une identité vérifiée, cas douteux distincts, zéro assertion;A_QUALIFIER
+Q05;L1;Identités;Même label, QID distincts;Aucune fusion automatique;A_QUALIFIER
+Q06;L1;Collision;Même assertion et preuve sur deux missions;Une assertion, une preuve, deux occurrences;A_QUALIFIER
+Q07;L1;Facettes;Même assertion sous deux perspectives;Une assertion, deux facettes, aucun doublon;A_QUALIFIER
+Q08;L1;Preuves;Même assertion sur deux révisions;Deux preuves, assertion conservée;A_QUALIFIER
+Q09;L1;Conflits;Deux assertions incompatibles;Deux assertions privées, preuves intactes;A_QUALIFIER
+Q10;L1;Temps;Date approximative et lieu historique;Précision et incertitude préservées;A_QUALIFIER
+Q11;L1;Human Mesh;Source non humaine;Aucune attribution inventée;A_QUALIFIER
+Q12;L2;Éducation;684 PENDING répartis entre concepts de toute la perspective;"Admissibilité sans restriction cachée ; causes mesurées";A_QUALIFIER
+Q13;L2;Découverte;Index absent / source indisponible;Indisponibilité distincte de stock épuisé;A_QUALIFIER
+Q14;L2;NOISE;Route filtrée, autre route valide;Candidat conservé via alternative;A_QUALIFIER
+Q15;L2;NOISE;SELECT/HOLD/réservation, type mixte;"Protection ; pas d’exclusion abusive";A_QUALIFIER
+Q16;L2;NOISE;Simulation puis changement de règles;Simulation obsolète refusée;A_QUALIFIER
+Q17;L3;SEL;Stock >= 300 puis stock court;Max 300 et raison du lot court;A_QUALIFIER
+Q18;L3;ENR;Corpus normal, overflow, grand article;70k cible, <=80500 hors exception isolée, <=60 articles;A_QUALIFIER
+Q19;L3;Contrat;Mauvaise génération / hash / mission;Refus sans mutation;A_QUALIFIER
+Q20;L3;Autorité;canonical_admissions non nul;Refus sans mutation;A_QUALIFIER
+Q21;L3;Identités;QID ou node hors allowlist source;Fait refusé, aucune invention;A_QUALIFIER
+Q22;L3;Citation;"Offset faux ; citation unique puis ambiguë";Correction mécanique traçable uniquement si unique;A_QUALIFIER
+Q23;L3;Types;NaN, booléen mal typé, date impossible;Anomalies explicites, aucun fait invalide accepté;A_QUALIFIER
+Q24;L3;Réserves;Enveloppe valide avec fait invalide;Valides conservés, anomalies et reçu durable;A_QUALIFIER
+Q25;L3;Idempotence;Même retour répété et retour modifié;"Même reçu ; retour différent isolé";A_QUALIFIER
+Q26;L3;Transport;ZIP traversal, bomb, noms en double;Refus borné, aucun écrasement/exécution;A_QUALIFIER
+Q27;L3;Couverture;Bilan absent ou contradictoire;"Non déclaré explicite ;  contradiction signalée, aucun état complet déduit";A_QUALIFIER
+Q28;L4;Réservation;Même page, deux révisions concurrentes;Une seule réservation active;A_QUALIFIER
+Q29;L4;Concentré;Dix postes sur une branche;Aucun nouveau lot hors branche;A_QUALIFIER
+Q30;L4;Dédié;Retours hors ordre, dix branches;Postes stables, aucune substitution;A_QUALIFIER
+Q31;L4;Transition;READY/SENT, branches déplacées;Manifeste inchangé, SENT conservées;A_QUALIFIER
+Q32;L4;Pause;Retour pendant pause, redémarrage;Import permis, aucun refill avant activation;A_QUALIFIER
+Q33;L4;Coupure;Interruption avant/après transaction;Aucun orphelin, reçu et réservation cohérents;A_QUALIFIER
+Q34;L4;Priorité;Dix imports en file et découverte;Imports prioritaires, pas de boucle à vide;A_QUALIFIER
+Q35;L5;UX;Production quotidienne complète;Une destination, ZIP/retour, dépôt groupé;A_QUALIFIER
+Q36;L5;Audit;SmartAudit pendant production;Pas de mutation métier, périmètre et instant déclarés;A_QUALIFIER
+Q37;L5;Exploration;Assertion multi-facettes, relation inverse;Provenance accessible, pas de fait inverse ajouté;A_QUALIFIER
+Q38;L6;Pilote;SEL/ENR Éducation réel;Sources et preuves vérifiables, aucun focus caché;A_QUALIFIER
+Q39;L7;Campagne;Plusieurs vagues UNESCO hors ordre;Pas de régression, postes et acquisitions préservés;A_QUALIFIER
+Q40;L7;Performance;Charge représentative sur Windows;Latences, volumes, plans indexés et coûts documentés;A_QUALIFIER
+Q41;L7;Résilience;Base indisponible ou corrompue;Verrou écriture, pas de registre vide substitué;A_QUALIFIER
+Q42;L8;Projections;Export partenaire privé;Lignée, statut et autorité préservés, pas de publication;A_QUALIFIER
+Q43;L0;Catalogue et références;Amorcer catalogue depuis référentiel natif;"Identités catalogue et QID distincts ; zéro assertion documentaire";A_QUALIFIER
+Q44;L5;Transport Windows;Copier contexte et mission, clipboard échoue;"Prompt/ZIP exacts; fallback visible; pas de nouveau job";A_QUALIFIER
+Q45;L5;Bibliothèque;Compiler avec références modifiées ou absentes;"Manifest stable, ancienne version qualifiée disponible; pas de rebuild par mission";A_QUALIFIER
+Q46;L5;Mesh;Pagination et recherche homonymes, comptages;Pas de fusion, distinction index externe et Mesh actif;A_QUALIFIER
+Q47;L5;Wikidata complet;Notice présente puis lecteur rapide absent;"JSON brut vérifié ou indisponible; aucun faux complet";A_QUALIFIER
+Q48;L2;Réemploi;Même révision et hash, nouvelle facette ou nouvelle révision;"Source unique; classification justifiée; complément si utile";A_QUALIFIER
+Q49;L4;Annulation;READY, SENT, retour tardif et parcage;Motif explicite, aucune perte, aucun retour réattribué;A_QUALIFIER
+Q50;L3;Transport SEL groupé;Plusieurs missions dans un ZIP de transport;"ZIP internes inchangés; pas de fusion de missions ni effet SENT implicite";A_QUALIFIER
+Q51;L2;NOISE multi;Lot 10 perspectives avec une erreur;"Résultats indépendants persistants; aucune réservation consommée";A_QUALIFIER
+Q52;L2;NOISE renouvellement;Règles actives et READY/SENT;"Aperçu explicite, SENT inchangées, protections; désactivation vérifiée";A_QUALIFIER
+Q53;L5;Rendement;Corpus avec sections sans citation, PARTIAL;"Mesures exactes; aucun quota ni changement de capacité";A_QUALIFIER
+Q54;L5;Contre-analyse;Exporter mission et importer rapport indépendant;"Provenance vérifiée; aucun import ENR ni admission";A_QUALIFIER
+Q55;L5;Maturité;Branches vides et multi-facettes, proxies et avis;"N/D explicite; métriques uniques; export exact";A_QUALIFIER
+Q56;L5;Historique;Relevés répétés et méthode modifiée;"Aucun historique fabriqué; CSV versionné";A_QUALIFIER
+Q57;L5;Audit externe;Rapport/évaluation V9 valide puis obsolète;"Dédupliqué et étiqueté; pas de mutation des assertions";A_QUALIFIER
+Q58;L5;Démo / objectifs;Corpus examiné change, cible volontaire atteinte;"Statut démo à revérifier; pas d’arrêt implicite ni publication";A_QUALIFIER
+Q59;L3;Journal refus;Filtres, triage, export, item réparé;"Incident et reçu original conservés; pagination correcte";A_QUALIFIER
+Q60;L3;Réparation ciblée;Issue valide, autre issue, hash altéré, replay;"Seuls items autorisés, provenance et idempotence; aucune réouverture de mission";A_QUALIFIER
+Q61;L4;Suspension;Pause perspective, missions parquées, reprise;Import permis, réservation conservée, aucune substitution ou clôture scientifique;A_QUALIFIER
+Q62;L5;Navigation;Explorer branche différente du mode actif;Aucun changement de mode, scope de lecture seulement;A_QUALIFIER
+Q63;L4;Lot retour;Dépôt incomplet, refus, doublon, refresh;"Comptes séparés; lot durable; pas de faux tous traités";A_QUALIFIER
+Q64;L5;État réel;Writer en cours, préparation, pause, arrêt;Statuts distincts et progression après actualisation;A_QUALIFIER
+Q65;L5;Santé;Orphelin, fichier absent/hash altéré, scan rapide/profond;"Anomalies traçables, aucun effacement; profondeur déclarée";A_QUALIFIER
+Q66;L5;Exploitation;Registre absent/corrompu, disque plein, fermeture occupée;Refus écriture, pas de registre substitué, fermeture ordonnée;A_QUALIFIER
+Q67;L5;Exports;Rapport global et perspective, CSV texte formule;Même agrégats, périmètre/manifest corrects, CSV neutralisé;A_QUALIFIER
+Q68;L4;Complément;Deux passages sans gain puis nouvelle révision;Pas de boucle, réexamen possible, preuves conservées;A_QUALIFIER
+Q69;L2;Découverte;Toutes routes, pause, fenêtre bornée et reprise;Curseurs durables, imports prioritaires, aucune limite cumulative;A_QUALIFIER
+Q70;L2;HOLD / retry;Réexaminer décision et source bloquée;Motif, garde de réservation, pas de destruction de faits;A_QUALIFIER
+Q71;L5;HTTP/CLI;Méthode interdite, token, ZIP/XSS et contrôle scope;"Refus sûr; mêmes invariants dans CLI et HTTP";A_QUALIFIER
+Q72;L8;Îlots;Conflit d’autorité, emplacement absent, commande admit;"Aucun choix implicite; lecture seule; admission refusée";A_QUALIFIER
+Q73;L8;Export privé;Assertion multi-facettes, preuves et origine;Une assertion, facettes distinctes, pas de publication;A_QUALIFIER
+Q74;L5;Performance;10 imports et audits concurrents, volume 400k;"Plans, temps, mémoire et file mesurés; aucun scan par fait";A_QUALIFIER
+Q75;L5;SmartAudit;Standard, approfondi, périmètre partiel;Manifest complet, N/D, pas de secrets/corpus par défaut;A_QUALIFIER
+Q76;L3;Panne de transport;Crash staging puis commit reçu puis refill;"Aucun retour perdu ni dupliqué; état résoluble";A_QUALIFIER

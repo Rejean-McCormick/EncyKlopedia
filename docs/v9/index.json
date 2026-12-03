@@ -1,0 +1,99 @@
+{
+  "title": "EncyKlopedia V9 — Human Mesh First",
+  "edition": "2.0",
+  "status": "SPECIFICATION_NOT_QUALIFICATION",
+  "chapters": [
+    {
+      "path": "00_INDEX.md",
+      "title": "EncyKlopedia V9 — Human Mesh First"
+    },
+    {
+      "path": "01_CONSTITUTION.md",
+      "title": "01 — Constitution de V9"
+    },
+    {
+      "path": "02_ARCHITECTURE.md",
+      "title": "02 — Architecture logicielle et données"
+    },
+    {
+      "path": "03_HUMAN_MESH.md",
+      "title": "03 — Human Mesh : fondation spatiotemporelle"
+    },
+    {
+      "path": "04_KRISTAL.md",
+      "title": "04 — Assertions Kristal, preuves et maturation"
+    },
+    {
+      "path": "05_REFERENTIELS.md",
+      "title": "05 — Référentiels et bibliothèque commune"
+    },
+    {
+      "path": "06_ACQUISITION.md",
+      "title": "06 — Acquisition documentaire native"
+    },
+    {
+      "path": "07_PRODUCTION.md",
+      "title": "07 — Production bimodale et ordonnanceur"
+    },
+    {
+      "path": "08_CONTRATS_IA.md",
+      "title": "08 — Contrats de transport, SDK et intelligence artificielle"
+    },
+    {
+      "path": "09_STATION.md",
+      "title": "09 — Station V9 : interface du travail réel"
+    },
+    {
+      "path": "10_PROJECTIONS.md",
+      "title": "10 — Ecosystème Kristal et projections"
+    },
+    {
+      "path": "11_EXPLOITATION.md",
+      "title": "11 — Exploitation Windows, sauvegardes et résilience"
+    },
+    {
+      "path": "12_SMARTAUDIT.md",
+      "title": "12 — SmartAudit, observabilité et optimisation"
+    },
+    {
+      "path": "13_REALISATION.md",
+      "title": "13 — Plan de réalisation et livraison"
+    },
+    {
+      "path": "14_QUALIFICATION.md",
+      "title": "14 — Qualification de la nouvelle génération"
+    },
+    {
+      "path": "15_DECISIONS.md",
+      "title": "15 — Décisions structurantes et garde-fous"
+    },
+    {
+      "path": "16_ACQUISITION_AVANCEE.md",
+      "title": "16 — Acquisition avancée : routes, réemploi et autonomie"
+    },
+    {
+      "path": "17_QUALITE_ET_EXCEPTIONS.md",
+      "title": "17 — Qualité : refus, contre-analyse, maturité et démonstration"
+    },
+    {
+      "path": "18_STATION_PARCOURS_CONTRATS.md",
+      "title": "18 — Station native : parcours, états et interfaces de service"
+    },
+    {
+      "path": "19_EXPLOITATION_PERFORMANCE.md",
+      "title": "19 — Exploitation, santé et performance du nouveau moteur"
+    },
+    {
+      "path": "20_SMARTAUDIT_ET_EXPORTS.md",
+      "title": "20 — SmartAudit étendu et échanges de données"
+    },
+    {
+      "path": "21_CONTRATS_NATIFS.md",
+      "title": "21 — Contrats natifs : frontières d'implémentation"
+    }
+  ],
+  "capabilities": "qualification/capacites.csv",
+  "acceptance": "qualification/acceptance.csv",
+  "policy": "contracts/production-policy.target.json",
+  "example": "contracts/return.example.json"
+}

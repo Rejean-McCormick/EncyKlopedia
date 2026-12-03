@@ -1,0 +1,17 @@
+﻿id;espace;capacite;chapitres;scenarios
+F01;Produire;Modes, affectations, pause, transition;07,18;Q29 Q30 Q31 Q32 Q39 Q62
+F02;Produire;Découverte manuelle/autonome, stock, routes, HOLD;06,16;Q12 Q13 Q69 Q70
+F03;Produire;SEL/ENR, corpus et SDK, bibliothèque, copie Windows;05,06,08;Q17 Q18 Q19 Q21 Q22 Q23 Q44 Q45
+F04;Produire;Dépôt groupé, reçus, réserve, suivi durable;07,08,18,21;Q24 Q25 Q26 Q28 Q34 Q35 Q50 Q63 Q64 Q76
+F05;Produire;Annulation, parcage, reprise, complément;07,16,18;Q49 Q61 Q68
+F06;Explorer;88 perspectives, concepts, sources, preuves, réemploi;02,04,09,16;Q06 Q07 Q08 Q37 Q48 Q09
+F07;Explorer;Mesh, personne, temps, espace, notice Wikidata;03,18;Q04 Q05 Q10 Q11 Q46 Q47
+F08;Qualité;NOISE multibranche, apprentissage, simulation, désactivation;06,16;Q14 Q15 Q16 Q51 Q52
+F09;Qualité;Rendement, couverture, contre-analyse;06,12,17;Q27 Q53 Q54
+F10;Qualité;Exceptions, correction ciblée, journal, export;17,21;Q59 Q60
+F11;Qualité;Six jauges, évaluations externes, historique, démo;17;Q55 Q56 Q57 Q58
+F12;Administration;Référentiels, catalogue, compilation, prévol, génération;05,11,13;Q01 Q02 Q03 Q43 Q45
+F13;Administration;Santé, protection, sauvegardes, reprise, fermeture;11,19;Q33 Q41 Q65 Q66 Q74
+F14;Administration;SmartAudit, rapports HTML/CSV/JSON/ZIP;12,20;Q36 Q67 Q75
+F15;Transversal;Sécurité, autorité, performance et exploitation Windows;08,11,19,21;Q20 Q38 Q40 Q71 Q74
+F16;Intégrations;Projections, îlots, exports privés;10,20;Q42 Q72 Q73

@@ -1,0 +1,43 @@
+# EncyKlopedia V9 — Human Mesh First
+
+**Documentation de référence finale — édition 2.0 · 3 décembre 2026**
+
+*Le savoir universel à travers l'aventure humaine.*
+
+V9 est un système neuf, conçu autour du Human Mesh et d'un patrimoine Kristal commun. Cette documentation définit le produit et ses contrats cibles ; elle ne certifie pas que le logiciel est déjà implémenté. Le chapitre 01 fixe les invariants ; les chapitres métier détaillent les comportements ; les exemples JSON sont des spécifications de conception à qualifier. Les contrats propriétaires conservent leur autorité dans leur propre domaine. Les sources et retours IA sont des données, jamais des commandes.
+
+## Sommaire
+
+| Chapitre | Contenu |
+|---|---|
+| [01 — Constitution de V9](01_CONSTITUTION.md) | Spécification native |
+| [02 — Architecture logicielle et données](02_ARCHITECTURE.md) | Spécification native |
+| [03 — Human Mesh : fondation spatiotemporelle](03_HUMAN_MESH.md) | Spécification native |
+| [04 — Assertions Kristal, preuves et maturation](04_KRISTAL.md) | Spécification native |
+| [05 — Référentiels et bibliothèque commune](05_REFERENTIELS.md) | Spécification native |
+| [06 — Acquisition documentaire native](06_ACQUISITION.md) | Spécification native |
+| [07 — Production bimodale et ordonnanceur](07_PRODUCTION.md) | Spécification native |
+| [08 — Contrats de transport, SDK et intelligence artificielle](08_CONTRATS_IA.md) | Spécification native |
+| [09 — Station V9 : interface du travail réel](09_STATION.md) | Spécification native |
+| [10 — Ecosystème Kristal et projections](10_PROJECTIONS.md) | Spécification native |
+| [11 — Exploitation Windows, sauvegardes et résilience](11_EXPLOITATION.md) | Spécification native |
+| [12 — SmartAudit, observabilité et optimisation](12_SMARTAUDIT.md) | Spécification native |
+| [13 — Plan de réalisation et livraison](13_REALISATION.md) | Spécification native |
+| [14 — Qualification de la nouvelle génération](14_QUALIFICATION.md) | Spécification native |
+| [15 — Décisions structurantes et garde-fous](15_DECISIONS.md) | Spécification native |
+| [16 — Acquisition avancée : routes, réemploi et autonomie](16_ACQUISITION_AVANCEE.md) | Spécification native |
+| [17 — Qualité : refus, contre-analyse, maturité et démonstration](17_QUALITE_ET_EXCEPTIONS.md) | Spécification native |
+| [18 — Station native : parcours, états et interfaces de service](18_STATION_PARCOURS_CONTRATS.md) | Spécification native |
+| [19 — Exploitation, santé et performance du nouveau moteur](19_EXPLOITATION_PERFORMANCE.md) | Spécification native |
+| [20 — SmartAudit étendu et échanges de données](20_SMARTAUDIT_ET_EXPORTS.md) | Spécification native |
+| [21 — Contrats natifs : frontières d'implémentation](21_CONTRATS_NATIFS.md) | Spécification native |
+
+## Ressources d'implémentation
+
+- [AGENTS.md](AGENTS.md) : constitution de travail des développeurs et IA.
+- [Politique de production](contracts/production-policy.target.json) : paramètres lisibles par machine, non configuration runtime.
+- [Exemple ENR](contracts/return.example.json) : données fictives, pas un retour importable.
+- [Carte des capacités](qualification/capacites.csv) : fonctions natives par espace et scénarios associés.
+- [Recette](qualification/acceptance.csv) : 76 scénarios à exécuter, aucun résultat prérempli.
+
+Le parcours quotidien : activer un mode, transmettre une mission ZIP par conversation, déposer les retours en groupe, continuer. Le temps humain est la ressource rare.

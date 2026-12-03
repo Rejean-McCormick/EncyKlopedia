@@ -1,0 +1,36 @@
+{
+  "format": "encyk.v9.return/1",
+  "generation_id": "FICTIVE-GENERATION-NOT-VALID",
+  "mission_id": "FICTIVE-MISSION-NOT-VALID",
+  "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "kind": "ENR",
+  "canonical_admissions": 0,
+  "publication_authorized": false,
+  "coverage": {
+    "source:FICTIVE": {
+      "state": "processed",
+      "note": "Exemple synthétique, pas un retour réel."
+    }
+  },
+  "facts": [
+    {
+      "subject_id": "node:FICTIVE-PERSON",
+      "predicate": "a_publie",
+      "object": {
+        "type": "entity",
+        "value": "node:FICTIVE-WORK"
+      },
+      "statement": "La personne fictive a publié le manuel fictif.",
+      "context": {},
+      "facets": [
+        [
+          "unesco.mt1.05",
+          "FICTIVE-CONCEPT"
+        ]
+      ],
+      "source_id": "source:FICTIVE",
+      "quote": "La personne fictive a publié le manuel fictif.",
+      "start_offset": 0
+    }
+  ]
+}

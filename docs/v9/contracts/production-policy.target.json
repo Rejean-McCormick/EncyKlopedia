@@ -1,0 +1,81 @@
+{
+  "format": "encyk.v9.documentation.policy/1",
+  "status": "TARGET_NOT_RUNTIME_CONFIG",
+  "generation": "V9",
+  "catalog": {
+    "reference_branches": 88,
+    "reference_concepts": 4500,
+    "all_concepts_default": true,
+    "cumulative_mission_limit": null
+  },
+  "production": {
+    "lane_count": 10,
+    "modes": [
+      "CONCENTRATED",
+      "DEDICATED"
+    ],
+    "startup_paused": true,
+    "concentrated_default_branch": "unesco.mt2.75",
+    "dedicated_preset": {
+      "1": "unesco.mt2.75",
+      "2": "unesco.mt3.35",
+      "3": "unesco.mt7.05",
+      "4": "unesco.mt6.35",
+      "5": "unesco.mt4.10",
+      "6": "unesco.mt5.40",
+      "7": "unesco.mt1.05",
+      "8": "unesco.mt3.45",
+      "9": "unesco.mt6.10",
+      "10": "unesco.mt2.30"
+    },
+    "silent_branch_substitution": false,
+    "allow_concurrent_page_reservation": false,
+    "selection_max_candidates": 300,
+    "enrichment_target_source_words": 70000,
+    "enrichment_final_overflow_max_words": 80500,
+    "enrichment_max_articles": 60,
+    "large_article_isolated_exception": true,
+    "fact_quota": null,
+    "section_quota": null,
+    "analysis_duration_quota": null,
+    "defer_partial_first_pass": true,
+    "partial_policy_status": "PROPOSED_TARGET"
+  },
+  "knowledge": {
+    "canonical_admissions": 0,
+    "publication_authorized": false,
+    "exact_collision": "KEEP_FIRST_ADD_EVIDENCE_FACETS_OCCURRENCES",
+    "semantic_merge": "DEFER_TO_MATURATION",
+    "external_reference_is_canonical": false,
+    "force_human_attribution": false
+  },
+  "transport": {
+    "status": "PROPOSED_TARGET",
+    "pack_format": "encyk.v9.pack/1",
+    "return_format": "encyk.v9.return/1",
+    "one_zip_per_mission": true,
+    "one_zip_return_per_mission": true,
+    "grouped_import": true,
+    "allowlist_scope": "SOURCE",
+    "identity_fields": [
+      "generation_id",
+      "mission_id",
+      "manifest_sha256"
+    ],
+    "invalid_envelope": "REJECT_NO_DOMAIN_MUTATION",
+    "invalid_individual_fact": "PRESERVE_VALID_AND_REPORT_RESERVES",
+    "same_return": "IDEMPOTENT_RECEIPT"
+  },
+  "audit": {
+    "read_only": true,
+    "single_zip": true,
+    "real_observations_only": true
+  },
+  "initialization": {
+    "documentary_acquisitions": 0,
+    "candidates": 0,
+    "missions": 0,
+    "reservations": 0,
+    "seed_verified_human_identities": true
+  }
+}

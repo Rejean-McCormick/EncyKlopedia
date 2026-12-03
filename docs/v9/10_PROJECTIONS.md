@@ -1,0 +1,27 @@
+# 10 — Ecosystème Kristal et projections
+
+La valeur du patrimoine commun tient à sa capacité à supporter des usages différents sans modifier sa substance. Les contrats propriétaires épinglés font autorité dans leur domaine. La version EncyK V9 n'implique aucune correspondance automatique avec la version 9 du Framework Kristal. L'interopérabilité est un chantier qualifié séparément.
+
+| Composant | Responsabilité native | Données nécessaires d'EncyK |
+|---|---|---|
+| Kristal Framework | Contrats logiques, autorité, provenance, états | Identités et assertions candidates, preuves et portée ; aucun KQ/KP inventé |
+| Kristal Authoring Kit / Kristalizer | Authoring, validation, préparation d'alignements | Dossiers révisables, références et justifications |
+| diK | Formes lexicales, sens, observations et décisions | Références lexicales autorisées, non la totalité d'une base privée |
+| SemantiK / GF | Réalisation linguistique selon canal qualifié | Unités sémantiques et conditions de réalisation |
+| Arketype | Structures de composition et assemblages | Relations, unités, définitions, conditions et exemples sourcés |
+| Spek | Composition rhétorique et discours | Assertions choisies, preuves, qualifications, intentions éditoriales |
+| Konstellation | Navigation et projection de relations | Identités et relations typées, provenance et règles de parcours |
+| Koreograph | Parcours, mouvement et narration de navigation | Chemins résolus et contraintes, sans inférence de causalité |
+| UCKK / Univers-Cités | Organisation pédagogique et parcours Moodle | Concepts, dépendances logiques, assertions et ressources validées pour l'usage |
+
+## 10.1 Règles de projection
+
+Une projection sélectionne et compose ; elle ne fabrique pas les faits qui lui manquent. Elle conserve la référence à l'identité et à l'état logique source, les versions, la politique de sélection et les preuves. Le graphe de navigation, l'index de recherche, le score pédagogique ou le texte généré restent dérivés. Ils ne deviennent pas une nouvelle autorité par leur utilité. Préserver la distinction entre relation sémantique et transition visuelle ; une dépendance pédagogique n'est pas nécessairement une relation logique du savoir.
+
+Pour le discours : Arketype peut guider le choix de structures, Spek organise la composition, les feuilles peuvent demander des réalisations SemantiK/GF autorisées. Les canaux GF qualifié et rédaction IA révisée restent distincts. L'existence d'une recette ou d'un `page_spec` ne prouve pas son exécution. Pour UCKK, garder l'état humain de Moodle et les parcours éditoriaux séparés des connaissances. Pour Konstellation/Koreograph, ne pas produire une assertion inverse, causale ou temporelle uniquement parce qu'une animation la suggère.
+
+## 10.2 Démonstration UNESCO cible
+
+Lancer une démonstration privée sur dix perspectives après le pilote Éducation. Le parcours de démonstration doit montrer une personne ou contribution réellement acquise qui ouvre plusieurs facettes, un événement localisé dans le temps, des assertions avec preuves cliquables et une connaissance naturelle indépendante d'une attribution humaine. Les choix d'exemples dépendent des sources réellement importées. Les exemples fictifs de documentation ne sont pas des données déjà qualifiées. Mesurer le recouvrement réel, la réutilisation de preuves et les connexions étayées ; ne pas imposer un quota de relations pour rendre le graphe spectaculaire.
+
+Une publication ou une admission canonique est hors du cycle d'acquisition ordinaire. Toute exportation vers un partenaire doit respecter ses contrats et droits propres, et distinguer clairement ce qui est privé, candidat, validé et publiable.

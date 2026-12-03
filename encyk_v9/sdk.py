@@ -1,0 +1,52 @@
+"""Offline SDK shared by native missions and correction packs."""
+import argparse
+from pathlib import Path
+from .codec import loads,dumps,unpack,pack,sha,atomic
+from .validation import fact,sel_decision
+
+def read_pack(path):
+    files=unpack(Path(path).read_bytes());manifest='repair.json' if 'repair.json' in files else 'manifest.json';m=loads(files[manifest]);h=m['manifest_sha256'];payload={k:v for k,v in m.items() if k!='manifest_sha256'}
+    if sha(dumps(payload))!=h or set(files)!=set(m['files'])|{manifest} or any(sha(files[n])!=v for n,v in m['files'].items()):raise ValueError('Manifest invalide')
+    return m,files
+
+def build(m,files,data):
+    sources={x['source_id']:{'nodes':{n['id'] for n in x['nodes']},'body':files[x['file']].decode('utf8')} for x in m.get('source_scope',[])};facets={tuple(x) for x in m.get('facets',[])}
+    if m['format']=='encyk.v9.repair-pack/1':
+        allowed={x['ordinal']:x['source_id'] for x in m['issues']};seen=set()
+        for item in data['corrections']:
+            i=item['ordinal'];f=item['fact']
+            if i not in allowed or i in seen or f.get('source_id')!=allowed[i]:raise ValueError('Issue hors scope')
+            fact(f,sources,facets);seen.add(i)
+        data.update({k:m[k] for k in ('generation_id','request_id','manifest_sha256','original_return_hash')});data.update(format='encyk.v9.repair/1',canonical_admissions=0,publication_authorized=False);return pack({'repair-return.json':dumps(data)})
+    data.update({k:m[k] for k in ('generation_id','mission_id','manifest_sha256','kind')});data.update(format='encyk.v9.return/1',canonical_admissions=0,publication_authorized=False)
+    if m['kind']=='ENR':
+        for i,f in enumerate(data['facts']):
+            try:fact(f,sources,facets)
+            except Exception as e:raise ValueError(f'Fait {i}: {e}') from e
+    else:
+        allowed={x['candidate_id']:set(x['route_ids']) for x in m['candidates']};seen=set()
+        for d in data['decisions']:
+            cid,choice,reason,route=sel_decision(d,allowed);rs={route} if route else allowed[cid]
+            if any((cid,r) in seen for r in rs):raise ValueError('Décision répétée')
+            seen.update((cid,r) for r in rs)
+    return pack({'return.json':dumps(data)})
+def main():
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['inspect','build','validate','read','locate']);p.add_argument('mission');p.add_argument('--data');p.add_argument('--out');p.add_argument('--source');p.add_argument('--quote');a=p.parse_args();m,files=read_pack(a.mission)
+    if a.action=='inspect':print(dumps(m));return
+    if a.action in ('read','locate'):
+        s=next((x for x in m.get('source_scope',[]) if x['source_id']==a.source),None)
+        if not s:raise ValueError('Source hors scope')
+        body=files[s['file']].decode('utf8')
+        if a.action=='read':print(body);return
+        if not a.quote:raise ValueError('Citation requise')
+        offsets=[];start=0
+        while True:
+            off=body.find(a.quote,start)
+            if off<0:break
+            offsets.append(off);start=off+1
+        print(dumps({'source_id':a.source,'offsets':offsets,'unique':len(offsets)==1}));return
+    raw=build(m,files,loads(Path(a.data).read_bytes()))
+    if a.action=='validate':print('VALIDATED');return
+    if not a.out:raise ValueError('Destination requise')
+    atomic(a.out,raw);print(a.out)
+if __name__=='__main__':main()

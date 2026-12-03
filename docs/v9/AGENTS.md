@@ -1,0 +1,7 @@
+# EncyKlopedia V9 — instructions de développement
+
+Lire `00_INDEX.md`, `01_CONSTITUTION.md`, `15_DECISIONS.md`, les chapitres du lot et `qualification/capacites.csv`. Ce dossier est la spécification de référence, non un résultat de qualification. Construire V9 comme système indépendant, sans importer des connaissances ni missions d'une autre génération.
+
+Priorités : identité commune, Human Mesh natif, preuves exactes, facettes multiples, acquisition additive, production bimodale stable, corpus intensifs, liberté intellectuelle, un ZIP dans chaque direction, autorité privée. Tous les concepts sont accessibles ; pas de plafond cumulatif. L'UI n'invente aucun état ; le writer protège toutes les mutations. Préserver les références propriétaires et distinguer source, contexte et preuve.
+
+Pour chaque lot, identifier invariants, contrat, capacités F01–F16 et scénarios Q01–Q76. Vérifier le code réellement fourni et les versions. Préférer une petite tranche verticale fonctionnelle, avec tests unitaires, intégration, coupures, fixtures et recette réelle Windows. Livrer code, prévol, manifeste, tests et limites. Un exemple n'est jamais une donnée réelle ; un test non exécuté n'est jamais réussi. Toute opération destructive ou modification de registre exige autorisation explicite. Ne pas introduire de compatibilité intergénérationnelle, de contraintes cachées ou de couches non justifiées. Les décisions techniques qui changent le produit sont documentées avant mise en service.
