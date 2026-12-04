@@ -6,13 +6,18 @@ from .store import tx,meta,event,utc,setmeta
 from .codec import loads,pack,dumps,sha,atomic,unpack
 import re
 
-def command(e,kind,p,should_yield=None):
-    def fill():return e.refill(should_yield)
+def command(e,kind,p,should_yield=None,progress=None):
+    def fill():
+        if progress:progress('refill')
+        return e.refill(should_yield,progress=progress)
     if kind=='configure':
         r=e.configure(p['mode'],p.get('concentrated'),p.get('assignments'));r['new_jobs']=fill();return r
     if kind=='pause':e.pause();return {'active':False}
     if kind=='refill':return fill()
-    if kind=='discover':return e.discovery(p['branch'],should_yield)
+    if kind=='discover':
+        def report(phase,**details):
+            if progress:progress(phase,branch=p['branch'],**details)
+        return e.discovery(p['branch'],should_yield,progress=report)
     if kind=='discovery-pause':
         if type(p['paused']) is not bool:raise ValueError('Pause invalide')
         with e.connection() as c,tx(c):
@@ -21,7 +26,7 @@ def command(e,kind,p,should_yield=None):
         return p
     if kind=='sent':e.sent(p['mission']);return {'status':'SENT'}
     if kind=='cancel':e.cancel(p['mission'],p['reason'],p.get('confirm_sent',False));return {'new_jobs':fill()}
-    if kind=='returns':return {'returns':e.drain(),'new_jobs':fill()}
+    if kind=='returns':return {'returns':e.drain(progress=progress),'new_jobs':fill()}
     if kind=='retry':e.retry(p['candidate'],p['state'],p.get('force',False),p.get('reason','Réexamen explicite'));return {'status':'REARMED'}
     if kind=='suspend':e.suspend(p['branch'],p['reason'],p.get('park',True));return {'status':'SUSPENDED'}
     if kind=='resume':e.resume(p['branch']);return {'new_jobs':fill()}

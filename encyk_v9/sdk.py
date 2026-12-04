@@ -1,5 +1,5 @@
 """Offline SDK shared by native missions and correction packs."""
-import argparse
+import argparse,re
 from pathlib import Path
 from .codec import loads,dumps,unpack,pack,sha,atomic
 from .validation import fact,sel_decision
@@ -30,6 +30,13 @@ def build(m,files,data):
             if any((cid,r) in seen for r in rs):raise ValueError('Décision répétée')
             seen.update((cid,r) for r in rs)
     return pack({'return.json':dumps(data)})
+def default_return_name(m):
+    """Transport name from the verified mission manifest, never the input filename."""
+    mid=m.get('mission_id');kind=m.get('kind')
+    if m.get('format')!='encyk.v9.pack/1' or kind not in ('SEL','ENR') or not isinstance(mid,str) or not re.fullmatch(kind+r'-[0-9a-f]{32}',mid):
+        raise ValueError('Destination explicite requise pour ce type de pack')
+    return mid+'_RETURN.zip'
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('action',choices=['inspect','build','validate','read','locate']);p.add_argument('mission');p.add_argument('--data');p.add_argument('--out');p.add_argument('--source');p.add_argument('--quote');a=p.parse_args();m,files=read_pack(a.mission)
     if a.action=='inspect':print(dumps(m));return
@@ -47,6 +54,6 @@ def main():
         print(dumps({'source_id':a.source,'offsets':offsets,'unique':len(offsets)==1}));return
     raw=build(m,files,loads(Path(a.data).read_bytes()))
     if a.action=='validate':print('VALIDATED');return
-    if not a.out:raise ValueError('Destination requise')
-    atomic(a.out,raw);print(a.out)
+    out=a.out or default_return_name(m)
+    atomic(out,raw);print(out)
 if __name__=='__main__':main()

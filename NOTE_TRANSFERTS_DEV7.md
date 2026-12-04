@@ -1,0 +1,14 @@
+# Station V9 DEV.7 — transferts simplifiés et identifiants
+
+- Les dix postes occupent deux colonnes et cinq rangées. Les détails de transmission et de dépôt restent repliables. Démarrer/Reprendre conserve la configuration.
+- Copier + ZIP est l'action principale : vert après copie native confirmée, READY → SENT demandé automatiquement. Le vert indique la dernière copie, pas un suivi permanent du presse-papiers. SENT ne prouve pas la réception par ChatGPT.
+- Chaque carte affiche les huit premiers caractères hexadécimaux de l'ID de mission (plus en cas de collision entre missions ouvertes de même type). Le survol montre les deux noms complets. Le type SEL/ENR reste visible. Exemple : `SEL · READY · 300 docs · 4cfe801e`.
+- Mission : `SEL-4cfe801e81784c889bc87c401d6df276.zip` ; retour : `SEL-4cfe801e81784c889bc87c401d6df276_RETURN.zip`. Les futurs packs prescrivent ce nom complet. Les packs existants sont immuables : le prompt de transmission reçoit uniquement une note de nommage supplémentaire si nécessaire. Les retours déjà produits restent acceptables quel que soit leur nom externe ; le manifeste et le contenu restent seuls déterminants.
+- Une fermeture normale puis un redémarrage sont requis pour les changements Python. Après redémarrage la production est en pause. Ne jamais recréer le registre.
+- La qualification terrain corrigée (namespace et attente compatible CSP) est conservée. Le patch ne touche pas LevelUpDiag ni le registre.
+
+## Nommage explicite des retours
+Le prompt commun enseigne la règle permanente `<mission_id>_RETURN.zip`. Chaque nouveau prompt SEL/ENR annonce le nom exact en tête, dans la commande SDK et dans la consigne finale. Le SDK embarqué déduit aussi ce nom du manifeste si `--out` est omis (SEL/ENR uniquement). Les destinations explicites restent autorisées pour compatibilité. Les anciens ZIP ouverts restent immuables : le prompt copié ajoute la consigne de transport, et leur SDK utilise le `--out` explicite. Le nom externe ne devient pas un critère d'importation. Les conversations déjà initialisées peuvent continuer avec les nouveaux prompts individuels.
+
+## Activité moteur en direct
+Une sonde HTTP authentifiée, sans lecture du registre, présente la phase du worker, la file, le temps écoulé et le dernier résultat. L'import compte les ZIP uniques de la passe une fois traités et enregistrés, avec distinction entre import, réserves et refus. Le dépôt navigateur compte les fichiers acquittés. Le remplissage précise le poste et la phase ; la découverte affiche les unités parcourues sans pourcentage global fictif. Les états READY/SENT et les compteurs de postes restent distincts de la progression du moteur. Aucun suivi interne des conversations ChatGPT. Aucun changement de schéma, ni réécriture des missions. Le suivi live est volatil ; le journal durable reste la référence après redémarrage.

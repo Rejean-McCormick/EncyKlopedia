@@ -33,7 +33,7 @@ def run(config,scratch,out,budget=60,windows=2,raw_qid='Q42',clipboard=False,bro
     def refs():
         with References(config) as r:
             plans={}
-            for name,db,q,params in [('human',r.wd,'SELECT 1 FROM entity_edge WHERE subject_id=? AND property_id=31 AND target_id=5 LIMIT 1',(42,)),('inverse',r.wd,'SELECT subject_id FROM entity_edge WHERE target_id=? AND property_id=? AND subject_id>? ORDER BY subject_id LIMIT 10',(5,31,0)),('title',r.wiki,'SELECT page_id FROM wiki_pages WHERE title>=? AND title<? ORDER BY title LIMIT 10',('Education','Education\uffff')),('direct',r.direct,'SELECT page_id FROM pages WHERE page_id=?',(1,))]:
+            for name,db,q,params in [('human',r.wd,'SELECT 1 FROM entity_edge WHERE subject_id=? AND property_id=31 AND target_id=5 LIMIT 1',(42,)),('inverse',r.wd,'SELECT subject_id FROM entity_edge WHERE target_id=? AND property_id=? AND subject_id>? ORDER BY subject_id LIMIT 10',(5,31,0)),('title',r.wiki,'SELECT page_id FROM wiki_pages WHERE ns=0 AND redirect=0 AND title>=? AND title<? ORDER BY title LIMIT 10',('Education','Education\uffff')),('direct',r.direct,'SELECT page_id FROM pages WHERE page_id=?',(1,))]:
                 plan=[x[3] for x in db.execute('EXPLAIN QUERY PLAN '+q,params)];plans[name]={'indexed':any('SEARCH' in p.upper() for p in plan),'details':plan}
             return {'source_epoch':r.signature,'plans':plans,'status':'OK' if all(p['indexed'] for p in plans.values()) else 'PARTIAL'}
     def seed():

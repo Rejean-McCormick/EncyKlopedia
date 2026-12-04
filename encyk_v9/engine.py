@@ -110,30 +110,34 @@ class Engine:
     def sent(self,jid):
         with self.connection() as c,tx(c):
             if c.execute("UPDATE missions SET status='SENT' WHERE id=? AND status='READY'",(jid,)).rowcount!=1:raise ValueError('Mission non READY')
-    def discovery(self,branch,should_yield=None):
+    def discovery(self,branch,should_yield=None,progress=None):
         with self.connection() as c,References(self.config) as ref:
             if not c.execute('SELECT 1 FROM branches WHERE id=?',(branch,)).fetchone():raise ValueError('Branche inconnue')
             if meta(c,'discovery_paused:'+branch)=='1':return {'branch':branch,'status':'PAUSED'}
-            return ref.discover(c,branch,should_yield=should_yield)
-    def refill(self,should_yield=None):
+            return ref.discover(c,branch,should_yield=should_yield,progress=progress)
+    def refill(self,should_yield=None,progress=None):
         results=[]
         with self.connection() as c:
             if meta(c,'active')!='1' or c.execute("SELECT 1 FROM deposits WHERE status='RECEIVED' LIMIT 1").fetchone():return results
-            for l in c.execute('SELECT * FROM lanes ORDER BY lane').fetchall():
+            lanes=c.execute('SELECT * FROM lanes ORDER BY lane').fetchall()
+            for index,l in enumerate(lanes,1):
                 if should_yield and should_yield():break
                 branch=meta(c,'concentrated') if meta(c,'mode')=='CONCENTRATED' else l['branch'];lane=l['lane']
                 if c.execute("SELECT 1 FROM missions WHERE lane=? AND status IN ('PREPARING','READY','SENT')",(lane,)).fetchone():continue
                 if not branch:continue
                 if c.execute('SELECT 1 FROM suspended WHERE branch=?',(branch,)).fetchone():continue
                 if meta(c,'mode')=='DEDICATED' and c.execute("SELECT 1 FROM missions WHERE branch=? AND status IN ('PREPARING','READY','SENT')",(branch,)).fetchone():continue
+                def report(phase,**details):
+                    if progress:progress(phase,lane=lane,branch=branch,position=index,positions=len(lanes),prepared=len(results),**details)
                 try:
+                    report('screening')
                     with References(self.config) as ref:
-                        ref.bind(c);screen(c,ref.wd,branch);r=self.prepare(c,ref,lane,branch)
+                        ref.bind(c);screen(c,ref.wd,branch);r=self.prepare(c,ref,lane,branch,report)
                         discovered=None
                         if not r and meta(c,'discovery_paused:'+branch)!='1':
-                            discovered=ref.discover(c,branch,should_yield=should_yield)
+                            discovered=ref.discover(c,branch,should_yield=should_yield,progress=report)
                             if should_yield and should_yield():break
-                            screen(c,ref.wd,branch);r=self.prepare(c,ref,lane,branch)
+                            report('screening');screen(c,ref.wd,branch);r=self.prepare(c,ref,lane,branch,report)
                         if r:results.append(r)
                         else:
                             with tx(c):c.execute('UPDATE lanes SET reason=? WHERE lane=?',('DISCOVERY_EXHAUSTED' if discovered and discovered.get('complete') else 'DISCOVERY_PAUSED' if meta(c,'discovery_paused:'+branch)=='1' else 'NO_STOCK_IN_WINDOW',lane))
@@ -156,12 +160,13 @@ class Engine:
             return False
     def stock(self,c,b,state,limit):
         return c.execute('''SELECT c.* FROM candidates c WHERE branch=? AND state=? AND NOT EXISTS(SELECT 1 FROM reservations r WHERE r.page=c.page) ORDER BY id LIMIT ?''',(b,state,limit)).fetchall()
-    def prepare(self,c,ref,lane,branch):
+    def prepare(self,c,ref,lane,branch,progress=None):
         kind='ENR';rows=self.stock(c,branch,'SELECTED',300)
         if not rows:kind='SEL';rows=self.stock(c,branch,'PENDING',300)
         if not rows:return None
         material=[];words=0;pages=set()
-        for r in rows:
+        for index,r in enumerate(rows):
+            if progress:progress('materialize',done=index,total=len(rows),unit='candidates',documents=len(material),words=words,mission_kind=kind)
             if r['page'] in pages:continue
             if len(material)>=(60 if kind=='ENR' else 300):break
             try:sid=ref.materialize(c,r)
@@ -175,6 +180,7 @@ class Engine:
             if kind=='ENR' and words>=70000:break
         if not material:return None
         jid=kind+'-'+uuid.uuid4().hex
+        if progress:progress('reserve',documents=len(material),words=words,mission_kind=kind)
         with tx(c):
             if meta(c,'active')!='1' or c.execute('SELECT 1 FROM suspended WHERE branch=?',(branch,)).fetchone():return None
             target=meta(c,'concentrated') if meta(c,'mode')=='CONCENTRATED' else c.execute('SELECT branch FROM lanes WHERE lane=?',(lane,)).fetchone()[0]
@@ -191,19 +197,22 @@ class Engine:
             # All catalog facets are available for valid cross-perspective classification.
             facets={tuple(x) for x in c.execute('SELECT branch,concept FROM facets')}
             if kind=='ENR':files['concepts.json']=dumps([dict(x) for x in c.execute('SELECT f.branch,f.concept,c.label_fr,c.label_en FROM facets f JOIN concepts c ON c.id=f.concept ORDER BY f.branch,f.concept')])
-            for r,s in material:
+            for index,(r,s) in enumerate(material):
+                if progress:progress('assemble',done=index,total=len(material),unit='documents',mission_kind=kind)
                 routes=[]
                 for x in c.execute('SELECT r.*,c.label_fr,c.label_en FROM routes r JOIN concepts c ON c.id=r.concept WHERE candidate=?',(r['id'],)):
                     d=dict(x);d['route_id']=key('route',[r['id'],x['concept'],x['origin'],x['anchor'],x['path']]);routes.append(d)
                 if kind=='SEL':candidates.append({'candidate_id':r['id'],'title':s['title'],'source_id':s['id'],'page':s['page'],'revision':s['revision'],'excerpt':s['body'][:3500],'routes':routes,'route_ids':[x['route_id'] for x in routes]})
                 else:
                     filename='sources/'+s['id'].split(':')[1]+'.txt';files[filename]=s['body'];nodes=[dict(n) for n in c.execute('SELECT n.id,n.kind,n.label,n.external FROM source_nodes a JOIN nodes n ON n.id=a.node WHERE a.source=?',(s['id'],))];scope.append({'source_id':s['id'],'page':s['page'],'revision':s['revision'],'title':s['title'],'file':filename,'sha256':s['hash'],'words':s['words'],'primary_node':s['node'],'nodes':nodes,'routes':routes})
+            if progress:progress('package',documents=len(material),words=words,mission_kind=kind)
             if kind=='SEL':files['candidates.json']=dumps(candidates)
             else:
                 from .mesh import mission_context
                 files['human_mesh.json']=dumps(mission_context(c,scope))
                 files['prior_claims.json']=dumps({'authority':'REFERENCE_ONLY_NOT_SOURCE_EVIDENCE','sources':{s['source_id']:[dict(x) for x in c.execute('SELECT a.id,a.statement,a.predicate,a.object,a.context,e.quote,e.offset FROM evidence e JOIN claims a ON a.id=e.claim WHERE e.source=? ORDER BY e.id LIMIT 5000',(s['source_id'],))] for s in scope}})
-            files['INSTRUCTIONS.md']=PROMPTS[kind]+('\n\nMission '+jid+'\nLis manifest.json. Construis data.json contenant '+('decisions (candidate_id, route_id facultatif si décision sur toutes les routes offertes, decision, reason)' if kind=='SEL' else 'facts et coverage par source ; chaque fait : subject_id, predicate, object {type,value}, statement, context, facets [[branche,concept]], source_id, quote, start_offset (points de code Unicode).')+'.\nSDK : après extraction, python -m encyk_v9.sdk build MISSION.zip --data data.json --out RETURN.zip\nRetourne uniquement RETURN.zip.\n')
+            return_name=jid+'_RETURN.zip'
+            files['INSTRUCTIONS.md']=('Mission '+jid+'\nNom exact du fichier de retour : '+return_name+'\n\n'+PROMPTS[kind]+('\n\nLis manifest.json. Construis data.json contenant '+('decisions (candidate_id, route_id facultatif si décision sur toutes les routes offertes, decision, reason)' if kind=='SEL' else 'facts et coverage par source ; chaque fait : subject_id, predicate, object {type,value}, statement, context, facets [[branche,concept]], source_id, quote, start_offset (points de code Unicode).')+'.\nSDK : après extraction, python -m encyk_v9.sdk build '+jid+'.zip --data data.json --out '+return_name+'\nSi le ZIP entrant a été renommé au téléchargement, utilise son chemin réel, mais conserve le nom de retour prescrit. Vérifie le mission_id dans manifest.json : ne réutilise jamais un identifiant d’une mission précédente.\nLivraison : crée réellement '+return_name+' et fournis uniquement le lien de téléchargement de ce fichier exact, avec son identifiant complet. Pas de nom générique RETURN.zip, pas de fichier data.json séparé, pas de second ZIP.\n'))
             for n in ('__init__.py','codec.py','validation.py','sdk.py'):files['encyk_v9/'+n]=(Path(__file__).parent/n).read_bytes()
             m={'format':'encyk.v9.pack/1','generation_id':meta(c,'generation'),'mission_id':jid,'kind':kind,'branch':branch,'canonical_admissions':0,'publication_authorized':False,'source_scope':scope,'candidates':[{'candidate_id':x['candidate_id'],'route_ids':x['route_ids']} for x in candidates],'facets':sorted(facets) if kind=='ENR' else [],'files':{n:sha(v) for n,v in files.items()},'source_words':words if kind=='ENR' else None,'count':len(material),'short_lot_reason':('STOCK_OR_SOURCE_LIMIT' if len(material)<300 else None) if kind=='SEL' else None,'library_sha256':meta(c,'library_hash') or sha((Path(__file__).parent.parent/'references'/'bibliotheque_native.zip').read_bytes()),'codec':'python-json-utf8-sorted/1'};m['manifest_sha256']=sha(dumps(m));files['manifest.json']=dumps(m);raw=pack(files);self.persist(self.path(jid),raw)
             with tx(c):c.execute("UPDATE missions SET status='READY',manifest=?,pack_hash=? WHERE id=? AND status='PREPARING'",(dumps(m),sha(raw),jid));c.execute('UPDATE lanes SET reason=NULL WHERE lane=?',(lane,));event(c,'READY',{'mission':jid,'count':len(material),'words':words})
@@ -225,11 +234,15 @@ class Engine:
         self.guard.check();h=sha(raw);path=self.root/'staging'/(h+'.zip');self.persist(path,raw)
         with self.connection() as c,tx(c):c.execute("INSERT OR IGNORE INTO deposits VALUES (?,'RECEIVED',?,NULL,NULL)",(h,utc()))
         return h
-    def drain(self):
+    def drain(self,progress=None):
         with self.connection(True) as c: deposits=c.execute("SELECT d.hash,d.received FROM deposits d WHERE "+READY_DEPOSITS+" ORDER BY d.received,d.hash").fetchall()
         out=[]
-        for deposit in deposits:
-            h=deposit['hash'];started=utc();clock=time.perf_counter()
+        if progress:progress('import',done=0,total=len(deposits),unit='returns',imported=0,reserves=0,refused=0)
+        imported=reserves=refused=0
+        for index,deposit in enumerate(deposits):
+            h=deposit['hash']
+            if progress:progress('import',done=index,total=len(deposits),unit='returns',file=h[:12],imported=imported,reserves=reserves,refused=refused)
+            started=utc();clock=time.perf_counter()
             try:
                 raw=(self.root/'staging'/(h+'.zip')).read_bytes()
                 if sha(raw)!=h:
@@ -249,6 +262,8 @@ class Engine:
             measured={**r,'processing':{'started_utc':started,'finished_utc':utc(),'elapsed_seconds':round(time.perf_counter()-clock,6),'wait_seconds':wait}}
             with self.connection() as c,tx(c):c.execute('UPDATE deposits SET status=?,mission=?,result=? WHERE hash=?',(r['status'],r.get('mission_id'),dumps(measured),h))
             out.append(r)
+            imported+=int(r['status']=='IMPORTED');reserves+=int(r['status']=='IMPORTED_WITH_RESERVES');refused+=int(r['status']=='REFUSED')
+            if progress:progress('import',done=index+1,total=len(deposits),unit='returns',imported=imported,reserves=reserves,refused=refused)
         return out
     def import_return(self,raw):
         # Direct service callers and HTTP deposits share durable bytes.

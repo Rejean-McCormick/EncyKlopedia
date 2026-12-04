@@ -9,7 +9,7 @@ from .lock import writer_lock
 from .engine import Engine,READY_DEPOSITS
 from . import noise,services,quality,library,projections,clipboard
 class Station:
-    def __init__(self,engine):self.engine=engine;self.q=queue.PriorityQueue(maxsize=100);self.sequence=0;self.stop=False;self.lock=threading.Lock();self.ops={};self.busy=False;self.direct=0;self.pending_submit=0
+    def __init__(self,engine):self.engine=engine;self.q=queue.PriorityQueue(maxsize=100);self.sequence=0;self.stop=False;self.lock=threading.Lock();self.ops={};self.busy=False;self.direct=0;self.pending_submit=0;self.current=None;self.last_activity=None
     def begin_direct(self):
         with self.lock:
             if self.stop:raise ValueError('Station en fermeture')
@@ -34,6 +34,13 @@ class Station:
             return dict(op)
         finally:
             with self.lock:self.pending_submit-=1;self.direct-=1
+    def activity(self):
+        # No database queries: remains responsive while the writer holds a transaction.
+        with self.lock:
+            now=time.monotonic();current=dict(self.current) if self.current else None
+            if current:current['elapsed_seconds']=round(now-current.pop('clock'),1)
+            queued=[{'id':o['id'],'kind':o['kind']} for o in self.ops.values() if o['status']=='QUEUED']
+            return {'current':current,'queued':queued,'direct_writes':self.direct,'last':dict(self.last_activity) if self.last_activity else None}
     def snapshot(self):
         with self.lock:busy=self.busy;size=self.q.qsize();direct=self.direct
         with self.engine.connection(True) as c:
@@ -56,13 +63,18 @@ class Station:
                 continue
             _,_,oid,kind,p=item
             if kind=='STOP':self.q.task_done();return
-            with self.lock:self.busy=True;self.ops[oid]['status']='RUNNING'
+            with self.lock:
+                self.busy=True;self.ops[oid]['status']='RUNNING';self.current={'id':oid,'kind':kind,'phase':'starting','clock':time.monotonic()}
+            def progress(phase,**details):
+                with self.lock:
+                    if self.current and self.current['id']==oid:
+                        self.current={'id':oid,'kind':kind,'clock':self.current['clock'],'phase':phase,**details}
             started=utc();clock=time.perf_counter()
             try:
                 with e.connection() as c,tx(c):c.execute("UPDATE operations SET status='RUNNING' WHERE id=?",(oid,))
                 def urgent():
                     with self.q.mutex:return any(x[0]<=1 for x in self.q.queue)
-                r=services.command(e,kind,p,urgent);result={'status':'DONE','result':r}
+                r=services.command(e,kind,p,urgent,progress=progress);result={'status':'DONE','result':r}
             except Exception as ex:result={'status':'ERROR','message':str(ex)};traceback.print_exc()
             result['timing']={'started_utc':started,'finished_utc':utc(),'elapsed_seconds':round(time.perf_counter()-clock,6)}
             try:
@@ -71,7 +83,9 @@ class Station:
                 # Failure recording a result must not kill the queue worker. Staging stays durable.
                 traceback.print_exc()
             finally:
-                with self.lock:self.ops.pop(oid,None);self.busy=False
+                with self.lock:
+                    self.last_activity={'id':oid,'kind':kind,'status':result['status'],'message':result.get('message'),'elapsed_seconds':result['timing']['elapsed_seconds']}
+                    self.current=None;self.ops.pop(oid,None);self.busy=False
                 self.q.task_done()
 
 def serve(engine,port=0,open_browser=True):
@@ -93,6 +107,7 @@ def serve(engine,port=0,open_browser=True):
                 try:
                     self.safe();u=urllib.parse.urlsplit(self.path);q=urllib.parse.parse_qs(u.query);p=u.path
                     if p=='/':self.reply(200,(Path(__file__).parent/'station.html').read_text(encoding='utf8').replace('__TOKEN__',token).encode('utf8'),'text/html; charset=utf-8')
+                    elif p=='/api/activity':self.reply(200,station.activity())
                     elif p=='/api/state':self.reply(200,{**engine.state(),**station.snapshot()})
                     elif p=='/api/explore':self.reply(200,explorer(engine,q.get('q',[''])[0],q.get('branch',[None])[0],int(q.get('limit',['100'])[0]),q.get('after',[None])[0],q.get('kind',[None])[0]))
                     elif p=='/api/person':self.reply(200,person(engine,q['id'][0],int(q.get('limit',['100'])[0]),q.get('after',[''])[0]))

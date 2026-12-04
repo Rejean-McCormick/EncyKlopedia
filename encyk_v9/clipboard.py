@@ -6,7 +6,8 @@ from pathlib import Path
 from .codec import sha,unpack
 from .store import meta
 from . import library
-LIBRARY_PROMPT='Conserve cette bibliothèque V9 comme contexte de référence commun. Consulte ses ressources selon la mission. Elles ne constituent pas des preuves ; seul le corpus de chaque mission autorise les assertions.'
+LIBRARY_PROMPT=('Conserve cette bibliothèque V9 comme contexte de référence commun. Consulte ses ressources selon la mission. Elles ne constituent pas des preuves ; seul le corpus de chaque mission autorise les assertions.\n\n'
+    'Convention permanente de livraison SEL/ENR : pour chaque nouvelle mission, lis mission_id dans son manifest.json. Le ZIP de retour doit porter exactement le nom <mission_id>_RETURN.zip (identifiant complet, type SEL ou ENR inclus). Ne réutilise jamais le nom ou l’identifiant d’une mission précédente, même dans la même conversation. Si le fichier entrant a été renommé au téléchargement, le manifeste reste l’autorité. Utilise ce nom pour --out du SDK, vérifie le fichier réellement créé, puis fournis uniquement son lien de téléchargement. Aucun RETURN.zip générique. Cette convention concerne uniquement le transport, pas le contenu ni les exigences de la mission.')
 _LOCK=threading.Lock()
 
 def payloads(text,path):
@@ -57,6 +58,13 @@ def bundle(engine,scope,mission=None,expected_sha256=None):
             row=c.execute('SELECT status FROM missions WHERE id=?',(mission,)).fetchone()
             if not row or row[0] not in ('READY','SENT'):raise ValueError('Mission ouverte requise')
         path=engine.path(mission);raw=engine.pack_bytes(mission);prompt=unpack(raw)['INSTRUCTIONS.md'].decode('utf8')
+        # Delivery-only note for already published, immutable packs.
+        name=mission+'_RETURN.zip'
+        if 'Nom exact du fichier de retour : '+name not in prompt:
+            # Earlier packs retain their signed instructions and SDK unchanged.
+            # The live transfer explicitly supersedes their generic output name.
+            note='Nom exact du fichier de retour : '+name
+            prompt=note+'\n\n'+prompt+'\n\nNom de livraison (transport uniquement) : vérifie mission_id dans manifest.json, utilise --out '+name+' dans le SDK et crée réellement ce fichier. Fournis uniquement le lien de téléchargement de '+name+' ; aucun RETURN.zip générique. Cette consigne remplace uniquement le nom de sortie des instructions précédentes, sans modifier les exigences de la mission.\n'
     elif scope=='library' and mission is None:
         # Pin current verified bytes and their content-addressed physical file.
         with engine.connection(True) as c:h=meta(c,'library_hash')

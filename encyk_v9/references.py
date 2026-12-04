@@ -100,12 +100,14 @@ class References:
                     c.execute('INSERT OR IGNORE INTO source_nodes VALUES (?,?)',(sid,n))
             c.execute('UPDATE candidates SET source=? WHERE page=? AND revision=?',(sid,row['page'],row['revision']))
         return sid
-    def discover(self,c,branch,budget=800,should_yield=None):
+    def discover(self,c,branch,budget=800,should_yield=None,progress=None):
         if type(budget) is not int or not 1<=budget<=10000:raise ValueError('Budget invalide')
+        if progress:progress('discovery',windows=0,units=0,routes=0)
         self.bind(c);remaining=budget;examined=0;added=0;yielded=False;started=time.perf_counter();familystats={}
         if should_yield and should_yield():return {'branch':branch,'routes_examined':0,'candidate_routes':0,'complete':False,'yielded':True,'remaining_budget':budget,'mesh':{'examined':0,'routes':0}}
         # Independent bounded expansion from actual Mesh identities, not just thematic inbound edges.
         mesh_result=self.expand_mesh(c,branch,min(50,budget),should_yield);remaining-=mesh_result['units'];added+=mesh_result['routes'];yielded=mesh_result['yielded']
+        if progress:progress('discovery',windows=0,units=budget-remaining,routes=added)
         # Bounded persistent route windows, direct mapped concepts followed by title and graph routes.
         mappings=c.execute("SELECT concept,qid FROM mappings WHERE branch=? AND status='SINGLE_P3916_CANDIDATE' ORDER BY concept,qid",(branch,)).fetchall()
         aliases=c.execute('SELECT a.concept,a.alias FROM aliases a JOIN facets f ON f.concept=a.concept WHERE f.branch=? ORDER BY a.concept,a.alias',(branch,)).fetchall()
@@ -145,6 +147,7 @@ class References:
                     candidate(c,branch,concept,'enwiki:'+str(r['page_id']),str(r['latest_revision']),r['title'],r['qid'],origin,anchor,path);added+=1
                 c.execute('INSERT INTO cursors VALUES (?,?,?,?) ON CONFLICT(branch,route) DO UPDATE SET cursor=excluded.cursor,done=excluded.done',(branch,route,nextcur,int(done)))
             remaining-=cost
+            if progress:progress('discovery',windows=examined,units=budget-remaining,routes=added,family=origin)
             stats=familystats.setdefault(origin,{'windows':0,'units':0,'candidate_routes':0});stats['windows']+=1;stats['units']+=cost;stats['candidate_routes']+=len(rows)
         result={'branch':branch,'routes_examined':examined,'candidate_routes':added,'complete':not yielded and examined==0 and mesh_result['complete'] and mesh_result['units']==0,'yielded':yielded,'mesh':mesh_result,'remaining_budget':remaining,'elapsed_seconds':round(time.perf_counter()-started,6),'families':familystats}
         with tx(c):event(c,'DISCOVERY_WINDOW',result)
