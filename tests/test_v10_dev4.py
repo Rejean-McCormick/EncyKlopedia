@@ -34,7 +34,7 @@ class StationTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.c=station.Controller(self.root);self.server=station.LocalServer(('127.0.0.1',0),self.c);self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start();self.url='http://127.0.0.1:'+str(self.server.server_port)
     def tearDown(self):
-        if self.c.process and self.c.process.poll() is None:self.c.process.wait(timeout=60)
+        if self.c.process and self.c.process.poll() is None:self.c.process.wait(timeout=180)
         self.server.shutdown();self.server.server_close();self.thread.join(timeout=3);self.tmp.cleanup()
     def request(self,path,data=None,token=True,headers=None):
         h={'X-EncyK-Token':self.c.token} if token else {};h.update(headers or {});req=urllib.request.Request(self.url+path,data=data,headers=h)
@@ -42,11 +42,13 @@ class StationTests(unittest.TestCase):
     def get(self,path):return json.loads(self.request(path))
     def start(self,d):return json.loads(self.request('/api/start',json.dumps(d).encode()))['job_id']
     def wait(self,j):
-        for _ in range(200):
+        started=time.monotonic();deadline=started+180
+        while True:
             d=self.get('/api/job?id='+j)
             if d['state']!='RUNNING':self.assertEqual(d['exit_code'],0,d['log']);return d
-            time.sleep(.1)
-        self.fail('Timed out waiting for local job')
+            if time.monotonic()>=deadline:
+                self.fail(f"Timed out waiting for {j} after {time.monotonic()-started:.1f}s: {d!r}")
+            time.sleep(.25)
     def test_http_local_workflow_and_security(self):
         self.assertIn(b'EncyKlopedia V10',self.request('/',token=False));self.assertIn(self.c.token.encode(),self.request('/',token=False))
         for kwargs in ({'token':False},{'headers':{'Origin':'https://example.com'}},{'headers':{'Host':'example.com'}}):

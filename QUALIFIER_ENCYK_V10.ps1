@@ -35,7 +35,7 @@ try {
     & $Python -B -m unittest discover -s tests -p 'test_v10*.py' -v 2>&1 | Tee-Object -FilePath (Join-Path $report 'tests.log')
     if ($LASTEXITCODE -ne 0) { throw 'Tests en échec : consulter tests.log.' }
     if (!(Select-String -LiteralPath (Join-Path $report 'tests.log') -Pattern '^test_all_phases_and_enr .*\.\.\. ok$' -Quiet)) {
-        throw 'Le test partenaire n’a pas de réussite explicite dans tests.log ; qualification non établie.'
+        throw 'Le test partenaire n''a pas de réussite explicite dans tests.log ; qualification non établie.'
     }
     Write-Host 'Précontrôle et suite synthétique avec partenaires réussis.' -ForegroundColor Green
     Write-Host 'La qualification sur les vrais dumps et la consolidation native restent distinctes.'
