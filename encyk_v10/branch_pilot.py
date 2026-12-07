@@ -22,7 +22,7 @@ def bounded(v,lo,hi):
     if type(v) is not int or not lo<=v<=hi:raise ValueError('Invalid pilot window')
     return v
 
-def create(root,name,branch,definition_limit=20,entity_limit=600,sel_limit=300,enr_limit=10):
+def create(root,name,branch,definition_limit=20,entity_limit=600,sel_limit=300,enr_limit=60):
     m=load(root/'mesh/manifest.json')
     if branch not in m['branches']:raise ValueError('Unknown branch')
     spec={'format':'encyk.v10.branch-pilot/1','pilot_id':ident(name),'branch':branch,'mesh_manifest_sha256':digest(root/'mesh/manifest.json'),'definition_limit':bounded(definition_limit,1,100),'entity_limit':bounded(entity_limit,1,100000),'sel_limit':bounded(sel_limit,1,300),'enr_limit':bounded(enr_limit,1,60),'publication_authorized':False}

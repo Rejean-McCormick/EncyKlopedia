@@ -1,0 +1,232 @@
+[
+  {
+    "mission_id": "ENR-02729d227d481a3f0fe8add9fe8a1873",
+    "format": "encyk.v10.workload/1",
+    "source_count": 9,
+    "corpus_words": 75946,
+    "payload_utf8_bytes_by_group": {
+      "corpus": 697970,
+      "human_mesh": 34146,
+      "semantic_frame": 4933,
+      "instructions": 3057,
+      "sdk": 15145,
+      "other": 0
+    },
+    "payload_uncompressed_bytes": 755251,
+    "manifest_and_external_library_excluded": true,
+    "token_estimate": null,
+    "tokenizer": null,
+    "token_scenarios_by_bytes_per_token": {
+      "3": 251751,
+      "4": 188813,
+      "5": 151051
+    }
+  },
+  {
+    "mission_id": "ENR-25efbf65b0baf0e8887ffeb074e3a836",
+    "format": "encyk.v10.workload/1",
+    "source_count": 7,
+    "corpus_words": 73527,
+    "payload_utf8_bytes_by_group": {
+      "corpus": 751781,
+      "human_mesh": 50676,
+      "semantic_frame": 4820,
+      "instructions": 3057,
+      "sdk": 15145,
+      "other": 0
+    },
+    "payload_uncompressed_bytes": 825479,
+    "manifest_and_external_library_excluded": true,
+    "token_estimate": null,
+    "tokenizer": null,
+    "token_scenarios_by_bytes_per_token": {
+      "3": 275160,
+      "4": 206370,
+      "5": 165096
+    }
+  },
+  {
+    "mission_id": "ENR-46684d3216e609adab0c4b28da678f60",
+    "format": "encyk.v10.workload/1",
+    "source_count": 8,
+    "corpus_words": 70287,
+    "payload_utf8_bytes_by_group": {
+      "corpus": 689427,
+      "human_mesh": 60658,
+      "semantic_frame": 4872,
+      "instructions": 3057,
+      "sdk": 15145,
+      "other": 0
+    },
+    "payload_uncompressed_bytes": 773159,
+    "manifest_and_external_library_excluded": true,
+    "token_estimate": null,
+    "tokenizer": null,
+    "token_scenarios_by_bytes_per_token": {
+      "3": 257720,
+      "4": 193290,
+      "5": 154632
+    }
+  },
+  {
+    "mission_id": "ENR-4fb0713537054fa50510ac8aa236e8e3",
+    "format": "encyk.v10.workload/1",
+    "source_count": 5,
+    "corpus_words": 48923,
+    "payload_utf8_bytes_by_group": {
+      "corpus": 455512,
+      "human_mesh": 35665,
+      "semantic_frame": 4712,
+      "instructions": 3057,
+      "sdk": 15145,
+      "other": 0
+    },
+    "payload_uncompressed_bytes": 514091,
+    "manifest_and_external_library_excluded": true,
+    "token_estimate": null,
+    "tokenizer": null,
+    "token_scenarios_by_bytes_per_token": {
+      "3": 171364,
+      "4": 128523,
+      "5": 102819
+    }
+  },
+  {
+    "mission_id": "ENR-97aa835fff970045d7d9b38ca0ec90b4",
+    "format": "encyk.v10.workload/1",
+    "source_count": 10,
+    "corpus_words": 24209,
+    "payload_utf8_bytes_by_group": {
+      "corpus": 208623,
+      "human_mesh": 17843,
+      "semantic_frame": 4988,
+      "instructions": 3057,
+      "sdk": 15145,
+      "other": 0
+    },
+    "payload_uncompressed_bytes": 249656,
+    "manifest_and_external_library_excluded": true,
+    "token_estimate": null,
+    "tokenizer": null,
+    "token_scenarios_by_bytes_per_token": {
+      "3": 83219,
+      "4": 62414,
+      "5": 49932
+    }
+  },
+  {
+    "mission_id": "ENR-97c8e1ab80f8b35a3e9a79442522dcf5",
+    "format": "encyk.v10.workload/1",
+    "source_count": 10,
+    "corpus_words": 50071,
+    "payload_utf8_bytes_by_group": {
+      "corpus": 483014,
+      "human_mesh": 70469,
+      "semantic_frame": 4978,
+      "instructions": 3057,
+      "sdk": 15145,
+      "other": 0
+    },
+    "payload_uncompressed_bytes": 576663,
+    "manifest_and_external_library_excluded": true,
+    "token_estimate": null,
+    "tokenizer": null,
+    "token_scenarios_by_bytes_per_token": {
+      "3": 192221,
+      "4": 144166,
+      "5": 115333
+    }
+  },
+  {
+    "mission_id": "ENR-cc3a5d905f92beaa758b2abe2842e762",
+    "format": "encyk.v10.workload/1",
+    "source_count": 5,
+    "corpus_words": 72653,
+    "payload_utf8_bytes_by_group": {
+      "corpus": 660087,
+      "human_mesh": 44546,
+      "semantic_frame": 4709,
+      "instructions": 3057,
+      "sdk": 15145,
+      "other": 0
+    },
+    "payload_uncompressed_bytes": 727544,
+    "manifest_and_external_library_excluded": true,
+    "token_estimate": null,
+    "tokenizer": null,
+    "token_scenarios_by_bytes_per_token": {
+      "3": 242515,
+      "4": 181886,
+      "5": 145509
+    }
+  },
+  {
+    "mission_id": "ENR-cd4453c2ff6ca28dfce674bc2a57a108",
+    "format": "encyk.v10.workload/1",
+    "source_count": 6,
+    "corpus_words": 65522,
+    "payload_utf8_bytes_by_group": {
+      "corpus": 617608,
+      "human_mesh": 40854,
+      "semantic_frame": 4762,
+      "instructions": 3057,
+      "sdk": 15145,
+      "other": 0
+    },
+    "payload_uncompressed_bytes": 681426,
+    "manifest_and_external_library_excluded": true,
+    "token_estimate": null,
+    "tokenizer": null,
+    "token_scenarios_by_bytes_per_token": {
+      "3": 227142,
+      "4": 170357,
+      "5": 136286
+    }
+  },
+  {
+    "mission_id": "ENR-d61e8b12e145bd060d17a43c16a04071",
+    "format": "encyk.v10.workload/1",
+    "source_count": 6,
+    "corpus_words": 74472,
+    "payload_utf8_bytes_by_group": {
+      "corpus": 656719,
+      "human_mesh": 47655,
+      "semantic_frame": 4769,
+      "instructions": 3057,
+      "sdk": 15145,
+      "other": 0
+    },
+    "payload_uncompressed_bytes": 727345,
+    "manifest_and_external_library_excluded": true,
+    "token_estimate": null,
+    "tokenizer": null,
+    "token_scenarios_by_bytes_per_token": {
+      "3": 242449,
+      "4": 181837,
+      "5": 145469
+    }
+  },
+  {
+    "mission_id": "ENR-fde0e85cee99f7ddb9d85eeca3075f5e",
+    "format": "encyk.v10.workload/1",
+    "source_count": 4,
+    "corpus_words": 31272,
+    "payload_utf8_bytes_by_group": {
+      "corpus": 290404,
+      "human_mesh": 10012,
+      "semantic_frame": 4655,
+      "instructions": 3057,
+      "sdk": 15145,
+      "other": 0
+    },
+    "payload_uncompressed_bytes": 323273,
+    "manifest_and_external_library_excluded": true,
+    "token_estimate": null,
+    "tokenizer": null,
+    "token_scenarios_by_bytes_per_token": {
+      "3": 107758,
+      "4": 80819,
+      "5": 64655
+    }
+  }
+]

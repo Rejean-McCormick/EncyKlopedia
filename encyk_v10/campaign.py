@@ -14,13 +14,35 @@ def location(root,cid):
     if not isinstance(cid,str) or not CID.fullmatch(cid):raise ValueError('Invalid documentary campaign ID')
     return root/'document-campaigns'/cid/'campaign.json'
 
-def create(root,rs,cid,batch_id,sel_limit=300,enr_limit=10,noise_index=None,noise_rules=None,*,discovery_campaign=None,dossier=None,link_wiki=None,followup=None,intellectual_context=None,override_reason=None):
+def create(root,rs,cid,batch_id,sel_limit=300,enr_limit=60,noise_index=None,noise_rules=None,*,discovery_campaign=None,dossier=None,link_wiki=None,followup=None,intellectual_context=None,override_reason=None,apply_noise=False,recover_noise_from=None):
     folder,pages=sel.pages(root,rs,batch_id)
     if not pages:raise ValueError('No documentary sources')
     if type(sel_limit) is not int or not 1<=sel_limit<=300 or type(enr_limit) is not int or not 1<=enr_limit<=60:raise ValueError('Invalid mission window')
     spec={'format':'encyk.v10.document-campaign/1','campaign_id':cid,'batch_id':batch_id,'batch_receipt_sha256':digest(folder/'receipt.json'),'source_ids':list(pages),'sel_limit':sel_limit,'enr_limit':enr_limit,'publication_authorized':False}
     path=location(root,cid)
     context=None
+    if apply_noise and recover_noise_from:raise ValueError('Choose screening or recovery')
+    if (apply_noise or recover_noise_from) and (followup or intellectual_context is not None):raise ValueError('NOISE scope is for a first documentary pass')
+    if apply_noise:
+        if noise_index or noise_rules:raise ValueError('Activate the reviewed profile before applying it')
+        if path.exists():
+            plan=load(path).get('noise_application')
+            if not plan:raise ValueError('Existing campaign was not screened')
+        else:
+            from .noise_industrial import active_plan
+            plan=active_plan(root,rs,batch_id)
+        spec['noise_application']=plan
+        spec['source_ids']=[k for k in pages if k not in set(plan['excluded_source_ids'])]
+    if recover_noise_from:
+        parent,pin=_spec(root,rs,recover_noise_from)
+        if parent['batch_id']!=batch_id or not parent.get('noise_application'):raise ValueError('No screened parent campaign of this batch')
+        if not path.exists():
+            from .noise_lifecycle import status as noise_status
+            if noise_status(root,batch_id)['state']=='ACTIVE':raise ValueError('Deactivate the filter before recovery')
+            if not status(root,rs,recover_noise_from)['state'].startswith('FIRST_PASS_COMPLETE'):raise ValueError('Complete the screened first pass before recovery')
+        spec['noise_recovery']={'campaign_id':recover_noise_from,'campaign_sha256':pin}
+        excluded=set(parent['noise_application']['excluded_source_ids']);spec['source_ids']=[k for k in pages if k in excluded]
+        if not spec['source_ids']:raise ValueError('No screened sources to recover')
     if intellectual_context is not None:
         if followup:raise ValueError('Choose either a review-directed or a source-reserve complement')
         from .intellectual_followup import validate
@@ -104,6 +126,18 @@ def _spec(root,rs,cid):
     if follow:
         parent=location(root,follow['campaign_id'])
         if not follow['reasons'] or not set(follow['reasons']).issubset(pages) or digest(parent)!=follow['campaign_sha256'] or s['source_ids']!=[k for k in pages if k in follow['reasons']]:raise ValueError('Pinned complementary campaign changed')
+    elif 'noise_application' in s:
+        plan=s['noise_application'];excluded=plan['excluded_source_ids']
+        if not isinstance(excluded,list) or len(set(excluded))!=len(excluded) or not set(excluded)<=set(pages) or s['source_ids']!=[k for k in pages if k not in set(excluded)]:raise ValueError('Pinned screened stock changed')
+        from .noise_lifecycle import _spec as noise_spec
+        calibration=noise_spec(root,s['batch_id'],plan['calibration_sha256'])
+        expected={k for k,v in calibration['report']['suggestions'].items() if v['suggestion']=='REVIEW_NOISE'}
+        if expected!=set(excluded):raise ValueError('Screening differs from approved preview')
+    elif 'noise_recovery' in s:
+        parent=location(root,s['noise_recovery']['campaign_id'])
+        if digest(parent)!=s['noise_recovery']['campaign_sha256']:raise ValueError('Pinned screened parent changed')
+        old=load(parent)
+        if old['batch_id']!=s['batch_id'] or s['source_ids']!=[k for k in pages if k in set(old['noise_application']['excluded_source_ids'])]:raise ValueError('Pinned recovery scope changed')
     elif 'intellectual_context_sha256' not in s and list(pages)!=s['source_ids']:raise ValueError('Pinned campaign source scope changed')
     if 'intellectual_context_sha256' in s:
         from .intellectual_followup import validate
@@ -141,6 +175,7 @@ def _packet(root,mid,pin,batch,offset,selection=None):
 
 def status(root,rs,cid):
     s,pin=_spec(root,rs,cid);batch=s['batch_id'];counts={'sources':len(s['source_ids']),'selected':0,'rejected':0,'hold':0,'enr_sources_returned':0,'enr_sources_requiring_followup':0,'sel_missions_completed':0,'enr_missions_completed':0}
+    counts['noise_filtered']=len(s.get('noise_application',{}).get('excluded_source_ids',[]))
     followup_sources={}
     def result(state,**kwargs):return {'campaign_id':cid,'campaign_sha256':pin,'batch_id':batch,'state':state,'counts':counts,'publication_authorized':False,'qualification':'NOT_ESTABLISHED','followup_sources':followup_sources,**kwargs}
     # Sequential windows: complete SEL then all bounded ENR windows for that selection.
@@ -170,13 +205,15 @@ def status(root,rs,cid):
                 state=coverage.get(k,{}).get('state')
                 if state not in ('processed','no_relevant_claim'):followup_sources[k]=['ENR_'+str(state or 'MISSING_COVERAGE').upper()]
             pos=end
-    return result('FIRST_PASS_COMPLETE_WITH_RESERVES' if counts['hold'] or counts['enr_sources_requiring_followup'] else 'FIRST_PASS_COMPLETE',note='First documentary pass only; no claim of exhaustive coverage, intellectual validation or publication.')
+    return result('FIRST_PASS_COMPLETE_WITH_RESERVES' if counts['hold'] or counts['enr_sources_requiring_followup'] or counts['noise_filtered'] else 'FIRST_PASS_COMPLETE',note='First documentary pass only; no claim of exhaustive coverage, intellectual validation or publication.')
 
-def advance(root,rs,cid,c=None,sa=None):
-    r=status(root,rs,cid);state=r['state']
+def prepare_window(root,rs,r,c=None,sa=None):
+    """Prepare one pinned window. Caller derives it from status or the parallel traversal."""
+    state=r['state'];cid=r['campaign_id']
     if state=='PREPARE_SEL':
         s,_=_spec(root,rs,cid);n=s.get('noise');kwargs={'index':n['index'],'noise_rules':location(root,cid).parent/'noise-rules.json'} if n else {}
         if s.get('intellectual_context_sha256'):kwargs.update(source_ids=s['source_ids'],intellectual_context=load(location(root,cid).parent/'intellectual-context.json'))
+        if s.get('noise_application') or s.get('noise_recovery'):kwargs['source_ids']=s['source_ids']
         if s.get('followup'):kwargs.update(source_ids=s['source_ids'],followup_reasons=s['followup']['reasons'])
         if s.get('discovery_context_sha256'):kwargs['discovery_context']=load(location(root,cid).parent/'discovery-context.json')
         sel.export(root,rs,r['batch_id'],r['offset'],r['limit'],**kwargs,mission_id=r['mission_id'],campaign_sha256=r['campaign_sha256'])
@@ -190,7 +227,13 @@ def advance(root,rs,cid,c=None,sa=None):
         if c is None or sa is None:return {**r,'requires_partner_config':True}
         documentary.export(root,rs,c,sa,r['batch_id'],r['offset'],r['limit'],r['selection'],mission_id=r['mission_id'],campaign_sha256=r['campaign_sha256'])
     else:return r
-    return status(root,rs,cid)
+    return None
+
+
+def advance(root,rs,cid,c=None,sa=None):
+    r=status(root,rs,cid)
+    outcome=prepare_window(root,rs,r,c,sa)
+    return outcome if outcome is not None else status(root,rs,cid)
 
 
 def context_report(root,rs,cid):

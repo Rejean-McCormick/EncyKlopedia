@@ -10,6 +10,20 @@ from .mesh import BASE
 
 MANIFEST='V10_LIBRARY_MANIFEST.json'
 INDEX='V10_LIBRARY_INDEX.sqlite'
+CONTEXT='CONTEXTE_POSTE_IA_V1.md'
+CONTEXT_VERSION='1.1'
+CONSTITUTION='KRISTAL_CONSTITUTION_1.0.md'
+BUILTINS={CONTEXT:BASE/'docs/v10'/CONTEXT,CONSTITUTION:BASE/'docs/v10'/CONSTITUTION}
+# Explicit allowlist observed in the Windows diagnostics. No repository crawl.
+PARTNER_REFERENCES={
+    'arketype':('catalogue.json','contracts/structural-profiles.json',
+                'schemas/archetype.schema.json','schemas/assembly-recipe.schema.json',
+                'schemas/use-case-profile.schema.json','wiki/Composition-Recipes.md',
+                'wiki/Use-Case-Profiles.md','outils/authoring_v11/VERSION'),
+    'kit':('VERSION','contracts/v11-framework-pin.json'),
+    'framework':('VERSION',),
+}
+
 HEX=re.compile(r'[a-f0-9]{64}\Z')
 MAX=96*1024*1024
 SUFFIXES={'.md','.txt','.json','.jsonl','.csv','.tsv','.ttl','.xml','.gf','.schema'}
@@ -25,10 +39,29 @@ def permitted(name):
     if not all(portable_part(part) for part in p.parts):return False
     return (str(p)==name and not p.is_absolute() and len(p.parts)>=2 and '..' not in p.parts and '\\' not in name and ':' not in name and p.parts[0] in ('REFERENCES_NATIVES','REFERENTIELS') and (p.suffix.lower() in SUFFIXES or p.name=='VERSION'))
 
-def compile(root, spec=None, v9_bundle=None):
+def compile(root, spec=None, v9_bundle=None, *, preserve=False, partner_config=None):
     cat=BASE/'references/catalogue.json'; files={'catalogue.json':cat.read_bytes()}; origins={'catalogue.json':'LOCAL_UNESCO_CATALOGUE'}
     mesh=root/'mesh/manifest.json'
     if mesh.is_file() and load(mesh)['catalogue_sha256']!=codec.sha(files['catalogue.json']):raise ValueError('Library catalogue differs from MESH')
+    if preserve and (root/'reference-library/head.json').is_file():
+        _,previous,m=current(root)
+        for name in m['origins']:
+            if permitted(name):files[name]=previous[name];origins[name]=m['origins'][name]
+    if partner_config is not None:
+        c=load(partner_config)
+        if not isinstance(c,dict):raise ValueError('Invalid partner configuration')
+        for key,paths in PARTNER_REFERENCES.items():
+            if not isinstance(c.get(key),str) or not c[key].strip():raise ValueError('Missing partner reference root: '+key)
+            base=Path(c[key]).resolve(strict=True)
+            for rel in paths:
+                name='REFERENCES_NATIVES/'+key+'/'+rel
+                p=safe(base,rel)
+                if not p.is_file() or p.stat().st_size>MAX:raise ValueError('Missing or oversized partner reference: '+key+'/'+rel)
+                raw=p.read_bytes()
+                if len(raw)>MAX:raise ValueError('Oversized partner reference: '+name)
+                if codec.sha(raw)!=digest(p):raise ValueError('Partner reference changed during read: '+name)
+                files[name]=raw;origins[name]='EXPLICIT_CONFIGURED_PARTNER_REFERENCE'
+                if sum(map(len,files.values()))>MAX:raise ValueError('Reference size limit')
     if v9_bundle:
         old=Path(v9_bundle)
         if old.stat().st_size>128*1024*1024:raise ValueError('Legacy bundle too large')
@@ -44,17 +77,20 @@ def compile(root, spec=None, v9_bundle=None):
             if not p.is_file() or p.stat().st_size>MAX or digest(p)!=h:raise ValueError('Missing or changed reference: '+name)
             files[name]=p.read_bytes();origins[name]='EXPLICIT_HASHED_INPUT';seen[name.casefold()]=name
             if sum(map(len,files.values()))>MAX:raise ValueError('Reference size limit')
+    for name,p in BUILTINS.items():
+        files[name]=p.read_bytes();origins[name]='BUILTIN_PRODUCTION_CONTEXT'
+    if len({k.casefold() for k in files})!=len(files):raise ValueError('Reference name collision')
     if len(files)>1000 or sum(map(len,files.values()))>MAX:raise ValueError('Reference library too large')
     files[INDEX]=legacy.build_search_index(files)
     if sum(map(len,files.values()))>128*1024*1024:raise ValueError('Indexed library too large')
-    manifest={'format':'encyk.v10.reference-library/1','authority':'REFERENCE_ONLY_NOT_SOURCE_EVIDENCE','catalogue_sha256':codec.sha(files['catalogue.json']),'files':{k:codec.sha(v) for k,v in files.items()},'origins':origins}
+    manifest={'format':'encyk.v10.reference-library/1','authority':'REFERENCE_ONLY_NOT_SOURCE_EVIDENCE','catalogue_sha256':codec.sha(files['catalogue.json']),'files':{k:codec.sha(v) for k,v in files.items()},'origins':origins,'context_version':CONTEXT_VERSION}
     files[MANIFEST]=codec.dumps(manifest); raw=codec.pack(files); h=codec.sha(raw); verify(raw)
     dest=root/'reference-library'/(h+'.zip')
     if dest.exists():
         if digest(dest)!=h:raise ValueError('Stored library changed')
     else:codec.atomic(dest,raw)
     write(root/'reference-library/head.json',{'sha256':h})
-    return {'sha256':h,'entries':len(origins),'native_reference_entries':len(origins)-1,'authority':manifest['authority'],'path':str(dest)}
+    return {'sha256':h,'entries':len(origins),'native_reference_entries':sum(permitted(k) for k in origins),'context_version':CONTEXT_VERSION,'context_sha256':codec.sha(files[CONTEXT]),'authority':manifest['authority'],'path':str(dest)}
 
 def verify(raw):
     fs=codec.unpack(raw); m=codec.loads(fs[MANIFEST]); expected=m['files']
@@ -72,7 +108,7 @@ def current(root,h=None):
 
 def pin(root):
     if not (root/'reference-library/head.json').is_file():return {'status':'NOT_CONFIGURED','authority':'REFERENCE_ONLY_NOT_SOURCE_EVIDENCE'}
-    h,_,m=current(root);return {'status':'PINNED','sha256':h,'entries':len(m['origins']),'native_reference_entries':len(m['origins'])-1,'authority':m['authority']}
+    h,_,m=current(root);return {'status':'PINNED','sha256':h,'entries':len(m['origins']),'native_reference_entries':sum(permitted(k) for k in m['origins']),'context_version':m.get('context_version','1.0') if CONTEXT in m['origins'] else None,'context_sha256':m['files'].get(CONTEXT),'authority':m['authority']}
 
 def search(root,query,limit=30,h=None):
     if not isinstance(query,str) or len(query)>500 or type(limit) is not int or not 1<=limit<=100:raise ValueError('Invalid search')
@@ -132,3 +168,14 @@ def prepare_inputs(directory, output):
     count=len(files);files['REFERENCE_INPUTS.json']=codec.dumps({'format':'encyk.v10.reference-inputs/1','files':{k:codec.sha(v) for k,v in files.items()}})
     raw=codec.pack(files);codec.unpack(raw,limit=MAX);codec.atomic(dest,raw)
     return {'output':str(dest),'entries':count,'sha256':codec.sha(raw),'publication_authorized':False}
+
+
+def context_info(root,h=None):
+    """Read-only preview, or exact context bound to an immutable library version."""
+    if h is None and not (root/'reference-library/head.json').is_file():
+        return {'ready':False,'prompt':BUILTINS[CONTEXT].read_text(encoding='utf-8'),'reason':'Compiler le contexte et sa bibliothèque.'}
+    h,fs,m=current(root,h)
+    if CONTEXT not in fs or CONSTITUTION not in fs:
+        return {'ready':False,'sha256':h,'prompt':BUILTINS[CONTEXT].read_text(encoding='utf-8'),'reason':'Bibliothèque ancienne : préparer le contexte sans perdre ses références.'}
+    prompt=fs[CONTEXT].decode('utf-8')+'\n\nBibliothèque jointe : SHA-256 '+h+'.\nEmpreinte du contexte : '+m['files'][CONTEXT]+'.\n'
+    return {'ready':True,'sha256':h,'context_sha256':m['files'][CONTEXT],'prompt':prompt,'native_reference_entries':sum(permitted(k) for k in m['origins']),'authority':m['authority']}

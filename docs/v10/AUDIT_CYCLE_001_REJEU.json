@@ -1,0 +1,188 @@
+{
+  "archive_sha256": "75200b63bf4c052c797e078c1e440068ed901dc47344900d8c2448315b04436d",
+  "missions": [
+    {
+      "mission_id": "ENR-02729d227d481a3f0fe8add9fe8a1873",
+      "facts": 112,
+      "proposals": 76,
+      "arteries": 85,
+      "evidence": {
+        "facts:VALIDATED_CANDIDATE": 112,
+        "proposals:EXACT_QUOTE": 76
+      },
+      "projection_observations": {
+        "DEFERRED_EXPLICIT": 88,
+        "NATIVE_PROOF_RECORDED": 24,
+        "PROPOSAL_RESERVE": 76
+      },
+      "replay_facts": 112,
+      "retained_reserves": 76
+    },
+    {
+      "mission_id": "ENR-25efbf65b0baf0e8887ffeb074e3a836",
+      "facts": 85,
+      "proposals": 59,
+      "arteries": 71,
+      "evidence": {
+        "facts:VALIDATED_CANDIDATE": 85,
+        "proposals:EXACT_QUOTE": 59
+      },
+      "projection_observations": {
+        "DEFERRED_EXPLICIT": 55,
+        "NATIVE_PROOF_RECORDED": 30,
+        "PROPOSAL_RESERVE": 59
+      },
+      "replay_facts": 85,
+      "retained_reserves": 59
+    },
+    {
+      "mission_id": "ENR-46684d3216e609adab0c4b28da678f60",
+      "facts": 52,
+      "proposals": 135,
+      "arteries": 40,
+      "evidence": {
+        "facts:VALIDATED_CANDIDATE": 52,
+        "proposals:EXACT_QUOTE": 135
+      },
+      "projection_observations": {
+        "DEFERRED_EXPLICIT": 32,
+        "NATIVE_PROOF_RECORDED": 20,
+        "PROPOSAL_RESERVE": 135
+      },
+      "replay_facts": 52,
+      "retained_reserves": 135
+    },
+    {
+      "mission_id": "ENR-4fb0713537054fa50510ac8aa236e8e3",
+      "facts": 146,
+      "proposals": 54,
+      "arteries": 81,
+      "evidence": {
+        "facts:VALIDATED_CANDIDATE": 146,
+        "proposals:EXACT_QUOTE": 54
+      },
+      "projection_observations": {
+        "DEFERRED_EXPLICIT": 113,
+        "NATIVE_PROOF_RECORDED": 33,
+        "PROPOSAL_RESERVE": 54
+      },
+      "replay_facts": 146,
+      "retained_reserves": 54
+    },
+    {
+      "mission_id": "ENR-97aa835fff970045d7d9b38ca0ec90b4",
+      "facts": 144,
+      "proposals": 110,
+      "arteries": 99,
+      "evidence": {
+        "facts:VALIDATED_CANDIDATE": 144,
+        "proposals:EXACT_QUOTE": 110
+      },
+      "projection_observations": {
+        "DEFERRED_EXPLICIT": 120,
+        "NATIVE_PROOF_RECORDED": 24,
+        "PROPOSAL_RESERVE": 110
+      },
+      "replay_facts": 144,
+      "retained_reserves": 110
+    },
+    {
+      "mission_id": "ENR-97c8e1ab80f8b35a3e9a79442522dcf5",
+      "facts": 198,
+      "proposals": 39,
+      "arteries": 162,
+      "evidence": {
+        "facts:VALIDATED_CANDIDATE": 198,
+        "proposals:EXACT_QUOTE": 39
+      },
+      "projection_observations": {
+        "DEFERRED_EXPLICIT": 141,
+        "NATIVE_PROOF_RECORDED": 57,
+        "PROPOSAL_RESERVE": 39
+      },
+      "replay_facts": 198,
+      "retained_reserves": 39
+    },
+    {
+      "mission_id": "ENR-cc3a5d905f92beaa758b2abe2842e762",
+      "facts": 159,
+      "proposals": 91,
+      "arteries": 112,
+      "evidence": {
+        "facts:VALIDATED_CANDIDATE": 159,
+        "proposals:EXACT_QUOTE": 91
+      },
+      "projection_observations": {
+        "DEFERRED_EXPLICIT": 77,
+        "NATIVE_PROOF_RECORDED": 82,
+        "PROPOSAL_RESERVE": 91
+      },
+      "replay_facts": 159,
+      "retained_reserves": 91
+    },
+    {
+      "mission_id": "ENR-cd4453c2ff6ca28dfce674bc2a57a108",
+      "facts": 160,
+      "proposals": 145,
+      "arteries": 131,
+      "evidence": {
+        "facts:VALIDATED_CANDIDATE": 160,
+        "proposals:EXACT_QUOTE": 145
+      },
+      "projection_observations": {
+        "DEFERRED_EXPLICIT": 94,
+        "NATIVE_PROOF_RECORDED": 66,
+        "PROPOSAL_RESERVE": 145
+      },
+      "replay_facts": 160,
+      "retained_reserves": 145
+    },
+    {
+      "mission_id": "ENR-d61e8b12e145bd060d17a43c16a04071",
+      "facts": 177,
+      "proposals": 93,
+      "arteries": 133,
+      "evidence": {
+        "facts:VALIDATED_CANDIDATE": 177,
+        "proposals:EXACT_QUOTE": 93
+      },
+      "projection_observations": {
+        "DEFERRED_EXPLICIT": 146,
+        "NATIVE_PROOF_RECORDED": 31,
+        "PROPOSAL_RESERVE": 93
+      },
+      "replay_facts": 177,
+      "retained_reserves": 93
+    },
+    {
+      "mission_id": "ENR-fde0e85cee99f7ddb9d85eeca3075f5e",
+      "facts": 122,
+      "proposals": 96,
+      "arteries": 71,
+      "evidence": {
+        "facts:VALIDATED_CANDIDATE": 122,
+        "proposals:EXACT_QUOTE": 96
+      },
+      "projection_observations": {
+        "DEFERRED_EXPLICIT": 103,
+        "NATIVE_PROOF_RECORDED": 19,
+        "PROPOSAL_RESERVE": 96
+      },
+      "replay_facts": 122,
+      "retained_reserves": 96
+    }
+  ],
+  "evidence": {
+    "facts:VALIDATED_CANDIDATE": 1355,
+    "proposals:EXACT_QUOTE": 898
+  },
+  "projection_observations": {
+    "DEFERRED_EXPLICIT": 969,
+    "NATIVE_PROOF_RECORDED": 386,
+    "PROPOSAL_RESERVE": 898
+  },
+  "structural_candidate_occurrences": 985,
+  "replay_facts": 1355,
+  "retained_reserves": 898,
+  "native_reprojection_performed": false
+}

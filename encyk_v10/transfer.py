@@ -29,28 +29,50 @@ def mission(root, mid):
     return path, m, files
 
 
+def named_transfer(root, path, mid):
+    """Stable, byte-identical transport alias. Never rename the pinned original."""
+    raw = path.read_bytes()
+    offered = safe(root, 'station/transfers/'+mid+'.zip')
+    if offered.exists():
+        if digest(offered) != codec.sha(raw):
+            raise ValueError('Named transfer differs from original mission')
+    else:
+        codec.atomic(offered, raw)
+    return offered
+
+
 def copy(root, mid=None):
     """Native Windows text + file clipboard, with explicit manual fallback elsewhere."""
     if mid is None:
-        h, _, _ = reference_library.current(root)
-        path = safe(root, 'reference-library/' + h + '.zip')
-        prompt = ('Bibliothèque de référence EncyKlopedia V10, SHA-256 ' + h +
-                  '. Utilise les références selon la mission. Elles ne sont pas des preuves documentaires.')
+        info = reference_library.context_info(root)
+        if not info['ready']:
+            raise ValueError(info['reason'])
+        h=info['sha256']
+        path=safe(root,'reference-library/'+h+'.zip')
+        prompt=info['prompt']
     else:
-        path, _, files = mission(root, mid)
+        path, manifest, files = mission(root, mid)
         instructions = 'LIRE_MOI.md' if mid.startswith('ENR-') and 'LIRE_MOI.md' in files else 'INSTRUCTIONS.md'
         prompt = files[instructions].decode('utf-8-sig')
         if mid.startswith(('SEL-', 'ENR-')):
             prompt += '\n\nRetour : ' + mid + '_RETURN.zip (nom issu du manifeste).'
+    extra={'native_reference_entries':info['native_reference_entries'],'context_sha256':info['context_sha256']} if mid is None else {}
+    if mid is not None:
+        extra['filename'] = mid+'.zip'
     try:
-        clipboard.copy_windows(prompt, path)
+        offered = path if mid is None else named_transfer(root, path, mid)
+        clipboard.copy_windows(prompt, offered)
     except (OSError, ValueError, RuntimeError) as exc:
-        return {'ok': False, 'mode': 'MANUAL', 'reason': str(exc), 'prompt': prompt, 'sha256': digest(path)}
-    return {'ok': True, 'mode': 'WINDOWS_CLIPBOARD', 'prompt': prompt, 'sha256': digest(path)}
+        return {'ok': False, 'mode': 'MANUAL', 'reason': str(exc), 'prompt': prompt, 'sha256': digest(path), **extra}
+    h = digest(path)
+    if mid is not None:
+        from . import posts
+        posts.note_copied(root, mid, manifest.get('manifest_sha256'), h)
+    return {'ok': True, 'mode': 'WINDOWS_CLIPBOARD', 'prompt': prompt, 'sha256': h, **extra}
 
 
-def return_target(root, path):
-    """Route from the internal envelope, never a filename; original pack remains authoritative."""
+def return_envelope(path):
+    """Read a bounded envelope without consulting a collection. No admission."""
     path = Path(path)
     if not path.is_file() or path.stat().st_size > MAX:
         raise ValueError('Missing or oversized return')
@@ -63,6 +85,12 @@ def return_target(root, path):
     d = codec.loads(raw.decode('utf-8-sig'))
     if not isinstance(d, dict):
         raise ValueError('Return envelope must be an object')
+    return d
+
+
+def return_target(root, path):
+    """Route from the internal envelope, never a filename; original pack remains authoritative."""
+    d = return_envelope(path)
     fmt = d.get('format')
     if fmt == 'encyk.v9.return/1' and d.get('kind') in ('SEL', 'ENR'):
         kind = d['kind']; mid = d.get('mission_id'); action = 'import-' + kind.lower()

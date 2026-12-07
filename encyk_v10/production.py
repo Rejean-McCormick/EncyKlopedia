@@ -7,7 +7,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 PHASES=('FOUNDATION','MESH','MASSIVE')
 HUMAN_PROPS=['P31','P106','P101','P800','P69','P108','P463','P184','P185','P1344','P19','P20','P27','P569','P570']
-MESH_PROPS=set(HUMAN_PROPS)-{'P31','P569','P570'}|{'P50','P170','P737','P1412','P135','P136','P361','P527','P921'}
+MESH_PROPS=set(HUMAN_PROPS)-{'P31','P569','P570'}|{'P50','P170','P737','P1412','P135','P136','P361','P527','P921','P22','P25','P26','P40','P3373','P39','P1365','P1366','P1416','P102','P166','P937','P551','P119','P607','P54','P57','P161','P175'}
 QID=re.compile(r'Q[1-9][0-9]*\Z')
 BATCH=re.compile(r'[a-z0-9][a-z0-9-]{0,30}\Z')
 def load(p):return json.loads(Path(p).read_text(encoding='utf-8-sig'))
@@ -269,7 +269,7 @@ def batch(a,c,sa,kt,root,rs):
     write(pending/'receipt.json',receipt);target.parent.mkdir(exist_ok=True);os.replace(pending,target);return receipt
 
 def main(argv=None):
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--collection',required=True);sub=p.add_subparsers(dest='cmd',required=True);sub.add_parser('status');r=sub.add_parser('run');r.add_argument('--config',required=True);r.add_argument('--phase',choices=PHASES,required=True);r.add_argument('--batch-id',required=True);r.add_argument('--limit',type=int,default=600);r.add_argument('--plan');r.add_argument('--dossier',action='append');r.add_argument('--reuse-campaign');m=sub.add_parser('mission');m.add_argument('--config',required=True);m.add_argument('--batch-id',required=True);m.add_argument('--offset',type=int,default=0);m.add_argument('--limit',type=int,default=10);i=sub.add_parser('import-enr');i.add_argument('--config',required=True);i.add_argument('--mission',required=True);i.add_argument('--return-file',required=True);sub.add_parser('mesh-init');sub.add_parser('mesh-status');show=sub.add_parser('mesh-show');show.add_argument('concept');draft=sub.add_parser('mesh-draft');draft.add_argument('concept');draft.add_argument('--output');df=sub.add_parser('mesh-define');df.add_argument('concept');df.add_argument('--file',required=True);mw=sub.add_parser('mesh-work');mw.add_argument('--branch',required=True);mw.add_argument('--limit',type=int,default=30);mw.add_argument('--output',required=True);mi=sub.add_parser('mesh-import');mi.add_argument('--file',required=True)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--collection',required=True);sub=p.add_subparsers(dest='cmd',required=True);sub.add_parser('status');r=sub.add_parser('run');r.add_argument('--config',required=True);r.add_argument('--phase',choices=PHASES,required=True);r.add_argument('--batch-id',required=True);r.add_argument('--limit',type=int,default=600);r.add_argument('--plan');r.add_argument('--dossier',action='append');r.add_argument('--reuse-campaign');m=sub.add_parser('mission');m.add_argument('--config',required=True);m.add_argument('--batch-id',required=True);m.add_argument('--offset',type=int,default=0);m.add_argument('--limit',type=int,default=60);i=sub.add_parser('import-enr');i.add_argument('--config',required=True);i.add_argument('--mission',required=True);i.add_argument('--return-file',required=True);sub.add_parser('mesh-init');sub.add_parser('mesh-status');show=sub.add_parser('mesh-show');show.add_argument('concept');draft=sub.add_parser('mesh-draft');draft.add_argument('concept');draft.add_argument('--output');df=sub.add_parser('mesh-define');df.add_argument('concept');df.add_argument('--file',required=True);mw=sub.add_parser('mesh-work');mw.add_argument('--branch',required=True);mw.add_argument('--limit',type=int,default=30);mw.add_argument('--output',required=True);mi=sub.add_parser('mesh-import');mi.add_argument('--file',required=True)
     r.add_argument('--refill-campaign');r.add_argument('--refill-qid',action='append');
     m.add_argument('--selection',help='Reviewed local SEL mission ID')
     mw.add_argument('--stage',choices=('new','resolve'),default='new');mw.add_argument('--discovery-campaign',help='Optional pinned discovery context')
@@ -290,13 +290,13 @@ def main(argv=None):
         if cmd=='noise-activate':n.add_argument('--calibration',required=True)
         if cmd in ('noise-activate','noise-deactivate'):n.add_argument('--reason',required=True)
     rf=sub.add_parser('refill-review');rf.add_argument('--campaign-id',required=True);rf.add_argument('--output')
-    lc=sub.add_parser('library-compile');lc.add_argument('--inputs');lc.add_argument('--v9-bundle');lc.add_argument('--bundle')
+    lc=sub.add_parser('library-compile');lc.add_argument('--inputs');lc.add_argument('--v9-bundle');lc.add_argument('--bundle');lc.add_argument('--preserve',action='store_true');lc.add_argument('--config')
     ls=sub.add_parser('library-search');ls.add_argument('query');ls.add_argument('--limit',type=int,default=30);ls.add_argument('--sha256')
     le=sub.add_parser('library-export');le.add_argument('--path',action='append',required=True);le.add_argument('--output',required=True);le.add_argument('--sha256')
     for cmd in ('maturity','smartaudit'):
         au=sub.add_parser(cmd);au.add_argument('--scope',choices=('all','domain','branch','dossier'),default='all');au.add_argument('--key');au.add_argument('--deep',action='store_true');au.add_argument('--output');au.add_argument('--record',action='store_true')
     ap=sub.add_parser('smartaudit-export');ap.add_argument('--output',required=True);ap.add_argument('--deep',action='store_true')
-    cc=sub.add_parser('campaign-create');cc.add_argument('--campaign-id',required=True);cc.add_argument('--batch-id',required=True);cc.add_argument('--sel-limit',type=int,default=300);cc.add_argument('--enr-limit',type=int,default=10);cc.add_argument('--noise-index');cc.add_argument('--noise-rules');cc.add_argument('--discovery-campaign');cc.add_argument('--dossier');cc.add_argument('--link-wiki');cc.add_argument('--link-config');cc.add_argument('--followup');cc.add_argument('--override-reason')
+    cc=sub.add_parser('campaign-create');cc.add_argument('--campaign-id',required=True);cc.add_argument('--batch-id',required=True);cc.add_argument('--sel-limit',type=int,default=300);cc.add_argument('--enr-limit',type=int,default=60);cc.add_argument('--noise-index');cc.add_argument('--noise-rules');cc.add_argument('--discovery-campaign');cc.add_argument('--dossier');cc.add_argument('--link-wiki');cc.add_argument('--link-config');cc.add_argument('--followup');cc.add_argument('--override-reason');cc.add_argument('--apply-noise',action='store_true');cc.add_argument('--recover-noise-from')
     for cmd in ('campaign-status','campaign-next'):
         cc=sub.add_parser(cmd);cc.add_argument('--campaign-id',required=True)
         if cmd=='campaign-next':cc.add_argument('--config')
@@ -316,7 +316,7 @@ def main(argv=None):
     dr=sub.add_parser('definition-readiness');dr.add_argument('--branch');dr.add_argument('--dossier');dr.add_argument('--output',required=True)
     cp=sub.add_parser('consolidation-package');cp.add_argument('--dossier',required=True);cp.add_argument('--include-history',action='store_true');cp.add_argument('--output',required=True);cp.add_argument('--max-bytes',type=int,default=1024**3)
     cv=sub.add_parser('verify-package');cv.add_argument('--file',required=True);cv.add_argument('--max-bytes',type=int,default=1024**3)
-    pilot=sub.add_parser('pilot-create');pilot.add_argument('--pilot-id',required=True);pilot.add_argument('--branch',required=True);pilot.add_argument('--definition-limit',type=int,default=20);pilot.add_argument('--entity-limit',type=int,default=600);pilot.add_argument('--sel-limit',type=int,default=300);pilot.add_argument('--enr-limit',type=int,default=10)
+    pilot=sub.add_parser('pilot-create');pilot.add_argument('--pilot-id',required=True);pilot.add_argument('--branch',required=True);pilot.add_argument('--definition-limit',type=int,default=20);pilot.add_argument('--entity-limit',type=int,default=600);pilot.add_argument('--sel-limit',type=int,default=300);pilot.add_argument('--enr-limit',type=int,default=60)
     for cmd in ('pilot-status','pilot-next','pilot-import','pilot-defer','pilot-resume','pilot-cancel-packet'):
         pilot=sub.add_parser(cmd);pilot.add_argument('--pilot-id',required=True)
         if cmd=='pilot-next':pilot.add_argument('--config');pilot.add_argument('--discovery-campaign')
@@ -335,11 +335,29 @@ def main(argv=None):
         if cmd=='intellectual-import':g.add_argument('--file',required=True)
         else:g.add_argument('--output',required=True)
     g=sub.add_parser('intellectual-followup');g.add_argument('--dossier',required=True);g.add_argument('--output',required=True)
-    g=sub.add_parser('intellectual-campaign');g.add_argument('--dossier',required=True);g.add_argument('--campaign-id',required=True);g.add_argument('--batch-id',required=True);g.add_argument('--source',action='append',required=True);g.add_argument('--dimension',action='append',type=int,required=True);g.add_argument('--sel-limit',type=int,default=300);g.add_argument('--enr-limit',type=int,default=10)
-    tr=sub.add_parser('import-returns');tr.add_argument('--file',action='append',required=True);tr.add_argument('--config');tr.add_argument('--output')
+    g=sub.add_parser('intellectual-campaign');g.add_argument('--dossier',required=True);g.add_argument('--campaign-id',required=True);g.add_argument('--batch-id',required=True);g.add_argument('--source',action='append',required=True);g.add_argument('--dimension',action='append',type=int,required=True);g.add_argument('--sel-limit',type=int,default=300);g.add_argument('--enr-limit',type=int,default=60)
+    tr=sub.add_parser('import-returns');tr.add_argument('--file',action='append',required=True);tr.add_argument('--config');tr.add_argument('--output');tr.add_argument('--refill-posts',action='store_true')
+    pp=sub.add_parser('posts-configure');pp.add_argument('--mode',required=True);pp.add_argument('--concentrated');pp.add_argument('--distributed',nargs=10)
+    pp=sub.add_parser('posts-enroll');pp.add_argument('--campaign-id',required=True);pp.add_argument('--scope',required=True)
+    pp=sub.add_parser('posts-enroll-batches');pp.add_argument('--scope',required=True);pp.add_argument('--sel-limit',type=int,default=300);pp.add_argument('--enr-limit',type=int,default=60);pp.add_argument('--apply-active-noise',action='store_true')
+    for cmd in ('posts-suspend','posts-resume-scope'):
+        pp=sub.add_parser(cmd);pp.add_argument('--scope',required=True)
+    pp=sub.add_parser('posts-sent');pp.add_argument('--number',type=int,required=True);pp.add_argument('--mission-id',required=True)
+    for cmd in ('posts-start','posts-refill','posts-pause','posts-status'):
+        pp=sub.add_parser(cmd)
+        if cmd in ('posts-start','posts-refill'):pp.add_argument('--config')
+
     tr=sub.add_parser('library-input-pack');tr.add_argument('--directory',required=True);tr.add_argument('--output',required=True)
     g=sub.add_parser('terrain-check');g.add_argument('--config');g.add_argument('--output')
     st=sub.add_parser('station');st.add_argument('--port',type=int,default=8765);st.add_argument('--config')
+    stock=sub.add_parser('semantic-stock');stock.add_argument('--output')
+    tick=sub.add_parser('production-tick');tick.add_argument('--config',required=True);tick.add_argument('--inbox');tick.add_argument('--acquire-batch');tick.add_argument('--entity-limit',type=int,default=1000);tick.add_argument('--sel-limit',type=int,default=300);tick.add_argument('--enr-limit',type=int,default=60);tick.add_argument('--output');tick.add_argument('--scan-renamed',action='store_true');tick.add_argument('--apply-active-noise',action='store_true')
+    rp=sub.add_parser('reproject-enr');rp.add_argument('--config',required=True);rp.add_argument('--mission-id',action='append',required=True);rp.add_argument('--output')
+    probe=sub.add_parser('projection-probe');probe.add_argument('--config',required=True);probe.add_argument('--output',required=True)
+    ci=sub.add_parser('corpus-accounting');ci.add_argument('--config',required=True);ci.add_argument('--output');ci.add_argument('--include-human-count',action='store_true')
+    rw=sub.add_parser('residual-window');rw.add_argument('--config',required=True);rw.add_argument('--limit',type=int,default=300);rw.add_argument('--after',type=int,default=0);rw.add_argument('--index-signature');rw.add_argument('--output')
+    ca=sub.add_parser('cycle-audit');ca.add_argument('--mission-id',action='append',required=True);ca.add_argument('--output',required=True)
+    ns=sub.add_parser('noise-sample');ns.add_argument('--batch-id',action='append',required=True);ns.add_argument('--index',required=True);ns.add_argument('--output',required=True);ns.add_argument('--limit',type=int,default=100)
     a=p.parse_args(argv)
     try:
         root=Path(a.collection).resolve()
@@ -368,6 +386,58 @@ def main(argv=None):
                 else:result=nl.status(root,a.batch_id)
                 if a.output:write(a.output,result)
                 print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd=='noise-sample':
+            from .noise_industrial import export
+            if not root.is_dir():raise ValueError('Collection absent')
+            with lock(root):result=export(root,receipts(root),a.batch_id,a.index,a.output,a.limit)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd=='production-tick':
+            from .industrial_tick import tick
+            if not root.is_dir():raise ValueError('Collection absent')
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            result=tick(root,a.config,directory=a.inbox,acquire_batch=a.acquire_batch,entity_limit=a.entity_limit,sel_limit=a.sel_limit,enr_limit=a.enr_limit,scan_renamed=a.scan_renamed,apply_active_noise=a.apply_active_noise)
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 2 if result.get('inbox',{}).get('failed') or result.get('inbox',{}).get('conflicting_missions') or result.get('inbox',{}).get('invalid_files') else 0
+        if a.cmd=='projection-probe':
+            from .reprojection import export_probe
+            print(json.dumps(export_probe(load(a.config),a.output),ensure_ascii=False,indent=2));return 0
+        if a.cmd=='reproject-enr':
+            from .reprojection import replay
+            if not root.is_dir():raise ValueError('Collection absent')
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            if len(set(a.mission_id))!=len(a.mission_id):raise ValueError('Duplicate replay mission')
+            c,sa,kt=config(a.config)
+            with lock(root):result={'versions':[replay(root,c,mid) for mid in a.mission_id],'publication_authorized':False}
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd=='cycle-audit':
+            from .audit_operations import cycle_export
+            if not root.is_dir():raise ValueError('Collection absent')
+            with lock(root):result=cycle_export(root,a.mission_id,a.output)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd=='residual-window':
+            from .corpus_accounting import residual_window
+            if not root.is_dir():raise ValueError('Collection absent')
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            with lock(root):result=residual_window(root,load(a.config)['wiki'],a.limit,a.after,a.index_signature)
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd=='corpus-accounting':
+            from .corpus_accounting import inventory,foundation_count
+            if not root.is_dir():raise ValueError('Collection absent')
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            with lock(root):
+                cfg=load(a.config);result=inventory(root,receipts(root),cfg['wiki'])
+                if a.include_human_count:result['foundation']=foundation_count(cfg['index'])
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd=='semantic-stock':
+            from .semantic_stock import report
+            if not root.is_dir():raise ValueError('Collection absent')
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            with lock(root):result=report(root)
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
         if a.cmd=='smartaudit-export':
             from . import maturation, audit_operations
             if not root.is_dir():raise ValueError('Collection absent')
@@ -375,13 +445,36 @@ def main(argv=None):
                 if Path(a.output).exists():raise ValueError('Output exists')
                 result=audit_operations.export(root,a.output,maturation.audit(root,deep=a.deep))
                 print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd.startswith('posts-'):
+            from . import posts
+            if not root.is_dir():raise ValueError('Collection absent')
+            with lock(root):
+                rs=receipts(root);action=a.cmd
+                if action=='posts-configure':posts.configure(root,a.mode,a.concentrated,a.distributed)
+                elif action=='posts-enroll':posts.enroll(root,rs,a.campaign_id,a.scope)
+                elif action=='posts-enroll-batches':print(json.dumps(posts.enroll_batches(root,rs,a.scope,a.sel_limit,a.enr_limit,apply_active_noise=a.apply_active_noise),ensure_ascii=False))
+                elif action in ('posts-suspend','posts-resume-scope'):posts.suspend(root,a.scope,action=='posts-suspend')
+                elif action=='posts-sent':posts.mark_sent(root,rs,a.number,a.mission_id)
+                elif action in ('posts-start','posts-pause'):
+                    st=posts.state(root);st['active']=action=='posts-start';posts.save(root,st)
+                if action in ('posts-start','posts-refill'):
+                    print(json.dumps(posts.fill(root,rs,(lambda:config(a.config)[:2]) if a.config else None),ensure_ascii=False))
+                result=posts.report(root,rs)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
         if a.cmd=='import-returns':
             from .transfer import import_many
             if not root.is_dir():raise ValueError('Collection absent')
             if a.output and Path(a.output).exists():raise ValueError('Output exists')
             result=import_many(root,a.file,a.config)
+            if a.refill_posts and not result['failed']:
+                from . import posts
+                try:
+                    with lock(root):
+                        result['renewal']=posts.fill(root,receipts(root),(lambda:config(a.config)[:2]) if a.config else None)
+                except (OSError,ValueError,RuntimeError,KeyError,TypeError) as exc:
+                    result['renewal_error']=str(exc)
             if a.output:write(a.output,result)
-            print(json.dumps(result,ensure_ascii=False,indent=2));return 2 if result['failed'] else 0
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 2 if result['failed'] or result.get('renewal_error') else 0
         if a.cmd=='library-input-pack':
             from .reference_library import prepare_inputs
             print(json.dumps(prepare_inputs(a.directory,a.output),ensure_ascii=False,indent=2));return 0
@@ -493,7 +586,7 @@ def main(argv=None):
                     if a.link_wiki and a.link_config:raise ValueError('Choose either link wiki or local config')
                     wiki=a.link_wiki or (load(a.link_config).get('wiki') if a.link_config else None)
                     if a.link_config and not wiki:raise ValueError('Missing wiki index in local config')
-                    result=campaign.create(root,rs,a.campaign_id,a.batch_id,a.sel_limit,a.enr_limit,a.noise_index,a.noise_rules,discovery_campaign=a.discovery_campaign,dossier=a.dossier,link_wiki=wiki,followup=a.followup,override_reason=a.override_reason)
+                    result=campaign.create(root,rs,a.campaign_id,a.batch_id,a.sel_limit,a.enr_limit,a.noise_index,a.noise_rules,discovery_campaign=a.discovery_campaign,dossier=a.dossier,link_wiki=wiki,followup=a.followup,override_reason=a.override_reason,apply_noise=a.apply_noise,recover_noise_from=a.recover_noise_from)
                 elif a.cmd=='campaign-status':result=campaign.status(root,rs,a.campaign_id)
                 elif a.cmd=='campaign-context':
                     if Path(a.output).exists():raise ValueError('Output exists')
@@ -518,8 +611,8 @@ def main(argv=None):
             if not root.is_dir():raise ValueError('Collection absent')
             with lock(root):
                 if a.cmd=='library-compile':
-                    if a.bundle and (a.inputs or a.v9_bundle):raise ValueError('Use one reference bundle or explicit CLI inputs')
-                    result=lib.compile_bundle(root,a.bundle) if a.bundle else lib.compile(root,a.inputs,a.v9_bundle)
+                    if a.bundle and (a.inputs or a.v9_bundle or a.preserve or a.config):raise ValueError('Use one reference bundle or explicit CLI inputs')
+                    result=lib.compile_bundle(root,a.bundle) if a.bundle else lib.compile(root,a.inputs,a.v9_bundle,preserve=a.preserve,partner_config=a.config)
                 elif a.cmd=='library-search':result=lib.search(root,a.query,a.limit,a.sha256)
                 elif a.cmd=='library-export':result=lib.export(root,a.path,a.output,a.sha256)
                 else:

@@ -68,6 +68,8 @@ def export(root,rs,batch_id,offset=0,limit=300,index=None,noise_rules=None,*,mis
     from .reference_library import pin
     m['reference_library']=pin(root)
     if campaign_sha256:m['campaign_sha256']=campaign_sha256
+    from .posts import assert_available
+    assert_available(root,rs,m)
     m['manifest_sha256']=codec.sha(codec.dumps(m));files['manifest.json']=codec.dumps(m);raw=codec.pack(files);codec.unpack(raw)
     dest=root/'selections'/mid;dest.mkdir(parents=True,exist_ok=True)
     if (dest/'mission.zip').exists():raise ValueError('SEL mission already exists')

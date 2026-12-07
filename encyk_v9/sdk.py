@@ -18,10 +18,23 @@ def build(m,files,data):
             if i not in allowed or i in seen or f.get('source_id')!=allowed[i]:raise ValueError('Issue hors scope')
             fact(f,sources,facets);seen.add(i)
         data.update({k:m[k] for k in ('generation_id','request_id','manifest_sha256','original_return_hash')});data.update(format='encyk.v9.repair/1',canonical_admissions=0,publication_authorized=False);return pack({'repair-return.json':dumps(data)})
+    contract = None
+    if m.get('enr_input_contract'):
+        from . import enr_contract
+        if not enr_contract.enabled(m):raise ValueError('Contrat ENR inconnu')
+        contract = enr_contract
+        data = contract.normalize(m,data)
     data.update({k:m[k] for k in ('generation_id','mission_id','manifest_sha256','kind')});data.update(format='encyk.v9.return/1',canonical_admissions=0,publication_authorized=False)
     if m['kind']=='ENR':
+        properties=set(loads(files['properties.json'])) if contract else None
         for i,f in enumerate(data['facts']):
-            try:fact(f,sources,facets)
+            try:
+                if contract:
+                    values=contract.validate_fact(f,sources,facets,properties)
+                    if values[-1]:
+                        if 'start_offset' in f:f['original_start_offset']=f['start_offset']
+                        f['start_offset']=values[-2]
+                else:fact(f,sources,facets)
             except Exception as e:raise ValueError(f'Fait {i}: {e}') from e
     else:
         allowed={x['candidate_id']:set(x['route_ids']) for x in m['candidates']};seen=set()
@@ -52,7 +65,14 @@ def main():
             if off<0:break
             offsets.append(off);start=off+1
         print(dumps({'source_id':a.source,'offsets':offsets,'unique':len(offsets)==1}));return
-    raw=build(m,files,loads(Path(a.data).read_bytes()))
+    payload=Path(a.data).read_bytes()
+    if a.action=='validate' and Path(a.data).suffix.lower()=='.zip':
+        bundle=unpack(payload)
+        if set(bundle)!={'return.json'}:raise ValueError('return.json seul attendu')
+        data=loads(bundle['return.json'])
+        if data.get('format')!='encyk.v9.return/1' or any(data.get(k)!=m[k] for k in ('mission_id','generation_id','manifest_sha256','kind')) or type(data.get('canonical_admissions')) is not int or data['canonical_admissions']!=0 or data.get('publication_authorized') is not False:raise ValueError('Enveloppe de retour invalide')
+        build(m,files,data);print('VALIDATED');return
+    raw=build(m,files,loads(payload))
     if a.action=='validate':print('VALIDATED');return
     out=a.out or default_return_name(m)
     atomic(out,raw);print(out)

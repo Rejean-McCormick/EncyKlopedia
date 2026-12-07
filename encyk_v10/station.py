@@ -52,10 +52,32 @@ class Controller:
         def needs():
             if not cfg:raise ValueError('Restart Station with --config for partner-dependent production')
             return cfg
+        if a.startswith('posts-'):
+            from .posts import scopes, MODES
+            from .campaign import CID
+            def scope(v,empty=False):
+                if not isinstance(v,str) or (v not in scopes(self.root) and not (empty and not v)):raise ValueError('Invalid perspective')
+                return v
+            if a=='posts-configure':
+                mode=d.get('mode')
+                if mode not in MODES:raise ValueError('Invalid mode')
+                if mode=='CONCENTRATED':return [a,'--mode',mode,'--concentrated',scope(d.get('concentrated'))]
+                values=d.get('distributed')
+                if not isinstance(values,list) or len(values)!=10:raise ValueError('Ten perspectives required')
+                return [a,'--mode',mode,'--distributed',*[scope(x,True) for x in values]]
+            if a=='posts-enroll':return [a,'--campaign-id',string(d.get('campaign'),CID),'--scope',scope(d.get('scope'))]
+            if a=='posts-enroll-batches':return [a,'--scope',scope(d.get('scope')),'--sel-limit',number(d.get('sel_limit',300),1,300),'--enr-limit',number(d.get('enr_limit',60),1,60),*(['--apply-active-noise'] if d.get('apply_active_noise') is True else [])]
+            if a in ('posts-suspend','posts-resume-scope'):return [a,'--scope',scope(d.get('scope'))]
+            if a=='posts-sent':return [a,'--number',number(d.get('number'),1,10),'--mission-id',string(d.get('mission'),MISSION)]
+            if a in ('posts-start','posts-refill'):return [a,*(cfg or [])]
+            if a in ('posts-pause','posts-status'):return [a]
+            raise ValueError('Unknown posts action')
         if a=='import-returns':
             ids=d.get('upload_ids')
             if not isinstance(ids,list) or not 1<=len(ids)<=100:raise ValueError('Select 1 to 100 returns')
-            return [a,*(cfg or []),'--output',str(folder/'result.json'),*[v for j in ids for v in ('--file',self.uploaded(j))]]
+            return [a,*(cfg or []),'--output',str(folder/'result.json'),*(['--refill-posts'] if d.get('refill_posts') is True else []),*[v for j in ids for v in ('--file',self.uploaded(j))]]
+        if a=='semantic-stock':return [a,'--output',str(folder/'result.json')]
+        if a=='production-tick':return [a,*needs(),'--output',str(folder/'result.json'),*(['--apply-active-noise'] if d.get('apply_active_noise') is True else [])]
         if a=='terrain-check':return [a,* (cfg or []),'--output',str(folder/'result.json')]
         if a=='mesh-init':return [a]
         if a=='mesh-work':
@@ -92,7 +114,7 @@ class Controller:
         if a in ('pilot-create','pilot-status','pilot-next','pilot-import','pilot-defer','pilot-resume','pilot-cancel-packet'):
             from .branch_pilot import ID as PILOT_ID
             args=[a,'--pilot-id',string(d.get('pilot'),PILOT_ID)]
-            if a=='pilot-create':return args+['--branch',b(),'--definition-limit',number(d.get('definition_limit',20),1,100),'--entity-limit',number(d.get('entity_limit',600),1,100000),'--sel-limit',number(d.get('sel_limit',300),1,300),'--enr-limit',number(d.get('enr_limit',10),1,60)]
+            if a=='pilot-create':return args+['--branch',b(),'--definition-limit',number(d.get('definition_limit',20),1,100),'--entity-limit',number(d.get('entity_limit',600),1,100000),'--sel-limit',number(d.get('sel_limit',300),1,300),'--enr-limit',number(d.get('enr_limit',60),1,60)]
             if a in ('pilot-status','pilot-next'):return args+['--output',str(folder/'result.json')]+((cfg or []) if a=='pilot-next' else [])+(['--discovery-campaign',string(d['discovery_campaign'],BATCH)] if a=='pilot-next' and d.get('discovery_campaign') else [])
             if a=='pilot-import':return args+['--file',self.uploaded(d.get('upload_id'))]
             reason=d.get('reason')
@@ -126,7 +148,7 @@ class Controller:
             from .campaign import CID
             args=[a,'--campaign-id',string(d.get('campaign'),CID)]
             if a=='campaign-create':
-                args+=['--batch-id',batch(),'--sel-limit',number(d.get('sel_limit',300),1,300),'--enr-limit',number(d.get('enr_limit',10),1,60)]
+                args+=['--batch-id',batch(),'--sel-limit',number(d.get('sel_limit',300),1,300),'--enr-limit',number(d.get('enr_limit',60),1,60)]
                 if d.get('followup'):args+=['--followup',string(d['followup'],CID)]
                 if d.get('override_reason'):
                     reason=d['override_reason']
@@ -180,6 +202,7 @@ class Controller:
             elif scope!='all':raise ValueError('Invalid scope')
             if d.get('deep') is True:args+=['--deep']
             return args
+        if a=='library-context':return ['library-compile','--preserve',*(needs() if d.get('partners') is True else [])]
         if a=='library-compile':
             if d.get('upload_id'):return [a,'--bundle',self.uploaded(d['upload_id'])]
             return [a] # explicit UNESCO-only compilation
@@ -206,8 +229,17 @@ class Controller:
             if self.active and self.process and self.process.poll() is not None:
                 old=self.jobdir(self.active)/'exit.json'
                 if not old.exists():write(old,{'exit_code':self.process.returncode})
+            if isinstance(d,dict) and d.get('action')=='import-returns-retry':
+                previous=self.jobdir(d.get('previous_job'))/'action.json'
+                prior=load(previous)
+                if prior.get('action')!='import-returns' or not prior.get('upload_ids'):raise ValueError('No durable return group for this job')
+                d={'action':'import-returns','upload_ids':prior['upload_ids'],'refill_posts':d.get('refill_posts') is True,'retry_of':d['previous_job']}
             j=uuid.uuid4().hex;folder=self.jobdir(j);args=self.command(d,folder);folder.mkdir(parents=True,exist_ok=False)
-            write(folder/'action.json',{'action':d['action'],'created_at':datetime.now(timezone.utc).isoformat()})
+            meta={'action':d['action'],'created_at':datetime.now(timezone.utc).isoformat()}
+            if d['action']=='import-returns':
+                meta.update(upload_ids=d['upload_ids'],refill_posts=d.get('refill_posts') is True)
+                if d.get('retry_of'):meta['retry_of']=string(d['retry_of'],ID)
+            write(folder/'action.json',meta)
             write(self.base/'latest.json',{'job_id':j});self.active=j;self.process=None
             try:
                 with (folder/'console.log').open('wb') as f:
@@ -270,6 +302,9 @@ class Handler(BaseHTTPRequestHandler):
                 with lock(c.root):return self.result(copy(c.root,data.get('mission_id')))
         else:
             if u.path=='/api/state':return self.result(c.state())
+            if u.path=='/api/posts':
+                from . import posts
+                with lock(c.root):return self.result(posts.report(c.root,receipts(c.root)))
             if u.path=='/api/dossier':
                 with lock(c.root):
                     k=mesh.cid(one('id'));r=mesh.reference(c.root,k)
@@ -287,9 +322,11 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=='/api/mission':
                 from .transfer import mission
                 p,_,_=mission(c.root,one('id'));return self.send_file(p,p.parent.name+'.zip')
+            if u.path=='/api/context':
+                with lock(c.root):return self.result(reference_library.context_info(c.root))
             if u.path=='/api/library-archive':
                 with lock(c.root):
-                    h,_,_=reference_library.current(c.root);p=safe(c.root/'reference-library',h+'.zip')
+                    h,_,_=reference_library.current(c.root,one('sha256') or None);p=safe(c.root/'reference-library',h+'.zip')
                 return self.send_file(p,'references-'+h+'.zip')
             if u.path=='/api/library':
                 with lock(c.root):return self.result(reference_library.search(c.root,one('q')))
@@ -305,6 +342,10 @@ def serve(root,port,config=None):
     if type(port) is not int or not 1024<=port<=65535:raise ValueError('Invalid port')
     controller=Controller(root,config)
     with writer_lock(root/'station/session/lease'), LocalServer(('127.0.0.1',port),controller) as server:
+        from . import posts
+        if (root/posts.FILE).is_file() and not controller.runner_active():
+            with lock(root):
+                ps=posts.state(root);ps['active']=False;posts.save(root,ps)
         print(f'Station privée: http://127.0.0.1:{port}/ — Ctrl+C pour fermer.',flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass

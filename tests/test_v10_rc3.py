@@ -37,7 +37,7 @@ class RC3(unittest.TestCase):
     def test_clipboard_reuses_windows_primitive_and_fallback(self):
         m, mission, ret = self.selection()
         with patch('encyk_v9.clipboard.copy_windows') as c:
-            result=transfer.copy(self.root,m['mission_id']); self.assertTrue(result['ok']); self.assertEqual(c.call_args.args[1],mission)
+            result=transfer.copy(self.root,m['mission_id']); self.assertTrue(result['ok']); self.assertEqual(c.call_args.args[1].name,m['mission_id']+'.zip'); self.assertEqual(c.call_args.args[1].read_bytes(),mission.read_bytes())
             self.assertIn(m['mission_id']+'_RETURN.zip',result['prompt'])
         with patch('encyk_v9.clipboard.copy_windows',side_effect=OSError('not Windows')):
             self.assertEqual(transfer.copy(self.root,m['mission_id'])['mode'],'MANUAL')
@@ -51,7 +51,7 @@ class RC3(unittest.TestCase):
         m['manifest_sha256']=codec.sha(codec.dumps(m));files['manifest.json']=codec.dumps(m)
         path=self.root/'missions'/mid/'mission.zip';codec.atomic(path,codec.pack(files))
         with patch('encyk_v9.clipboard.copy_windows') as c:
-            result=transfer.copy(self.root,mid);self.assertIn('Exact V10 extraction instructions',result['prompt']);self.assertEqual(c.call_args.args[1],path)
+            result=transfer.copy(self.root,mid);self.assertIn('Exact V10 extraction instructions',result['prompt']);self.assertEqual(c.call_args.args[1].name,mid+'.zip');self.assertEqual(c.call_args.args[1].read_bytes(),path.read_bytes())
     def test_stage_explicit_refs_and_import(self):
         staged=self.root/'staged';p1=staged/'REFERENCES_NATIVES/arketype/models.md';p1.parent.mkdir(parents=True);p1.write_text('ARK-01 example',encoding='utf8')
         (staged/'private.txt').write_text('not staged',encoding='utf8')
