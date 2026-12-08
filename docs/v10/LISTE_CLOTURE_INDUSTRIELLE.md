@@ -248,3 +248,10 @@ Aucune publication autorisée. Aucune qualification indépendante déclarée.
 - Labels MESH, classement sémantique plus fin, évaluation intellectuelle
   et export ENR réel enrichi restent ouverts ; Kit, Manager, MESH global,
   MASSIVE, qualification indépendante et admission canonique inchangés.
+
+
+## INDUSTRIEL-18 — Conservation de l'identité de navigation ENR
+
+Diagnostic réel du 8 décembre 2026 : mission FOUNDATION historique sans preparation.json, 10/10 QID résolus par page/révision/acquisition/scope, 8/10 sujets dans l'index, 36 relations directes (17 avec références Wikidata). 314 000 projetés, 293 000 indexés, 4 350 385 assertions indexées.
+
+Le générateur récent résout déjà le sujet principal. Nouveau champ navigation_primary_qid dans preparation.json, indépendamment de la phase, sans changer primary_qid ni local-facts.json. La consultation d'une mission utilise ce champ s'il existe, vérifie la cohérence et le périmètre. Aucune réécriture historique, aucune modification de la projection épinglée. Quatre tests ciblés réussis localement sur SQLite synthétique et export réel, récupération compacte simulée. Qualification Windows et nouveau paquet réel enrichi à confirmer. La résolution historique reste un diagnostic externe en lecture seule. Pas d'admission ni de publication.

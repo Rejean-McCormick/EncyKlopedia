@@ -49,6 +49,9 @@ def export(root,rs,c,sa,batch_id,offset,limit,selection=None,*,mission_id=None,c
             scope.append({'source_id':sid,'file':path,'sha256':row['body_sha256'],'nodes':nodes,'title':row['title'],'url':row['url'],'batch_document':row['file'],'language':'en'})
             compact_primary[sid]=primary
             desc,facts=prepare_source(scope[-1],body,primary if r['phase']=='FOUNDATION' else None,set(properties),[[r['phase'],batch_id]],resolution)
+            # Preserve the exact page subject for navigation in every phase.
+            # primary_qid remains restricted to the existing local-fact policy.
+            desc['navigation_primary_qid']=primary if primary!='Q5' else None
             prepared.append(desc);local_facts.extend(facts)
         from .mission_support import human_context
         human=human_context(wd,rs,scope,root=root,index_epoch=human_index_epoch)

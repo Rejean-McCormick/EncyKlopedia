@@ -128,7 +128,11 @@ def preview_mission(root,path):
         for s in prep['sources']:
             sid=s['source_id']
             ix.need(sid in by_id and sid not in primary and s['source_sha256']==by_id[sid]['sha256'],'Preparation scope/hash mismatch')
-            primary[sid]=s.get('primary_qid')
+            old=s.get('primary_qid')
+            q=s.get('navigation_primary_qid',old)
+            ix.need(old is None or old=='Q5' and q is None or old==q,'Conflicting preparation subjects: '+sid)
+            ix.need(q is None or (isinstance(q,str) and q in {n['id'] for n in by_id[sid]['nodes']}),'Preparation subject outside authorized scope: '+sid)
+            primary[sid]=q
     context=enr(root,scope,epoch,primary_by_source=primary)
     return {'mission_id':m['mission_id'],'manifest_sha256':m['manifest_sha256'],'source_count':len(scope),'context':context,'sources':[{'source_id':s['source_id'],'title':s['title'],'primary_qid':primary.get(s['source_id']),'relations':len(context['groups'][s['source_id']]['relations']),'truncated':context['groups'][s['source_id']]['truncated']} for s in scope]}
 
