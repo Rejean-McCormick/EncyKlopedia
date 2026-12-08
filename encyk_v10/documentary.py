@@ -20,7 +20,7 @@ def export(root,rs,c,sa,batch_id,offset,limit,selection=None,*,mission_id=None,c
         pages={k:v for k,v in pages.items() if 'wiki-en:'+str(v['row']['page_id'])+':'+str(v['row']['revision_id']) in allowed}
     picked=list(pages.values())[offset:offset+limit]
     if not picked:raise ValueError('No documentary source in window')
-    files={};scope=[];properties={};words=0;corpus_bytes=0;prepared=[];local_facts=[]
+    files={};scope=[];properties={};words=0;corpus_bytes=0;prepared=[];local_facts=[];compact_primary={}
     from .preparation import Resolver,prepare_source,VERSION as PREPARATION_VERSION
     from .workload import fits_next, TARGET_WORDS, UPPER_WORDS, CORPUS_BYTE_CAP, WINDOW_POLICY
     from encyk_v9.references import index_signature
@@ -47,6 +47,7 @@ def export(root,rs,c,sa,batch_id,offset,limit,selection=None,*,mission_id=None,c
             nodes,primary,resolution=resolver.source(body,row['page_id'],row['revision_id'],item['qids'])
             sid='wiki-en:'+str(row['page_id'])+':'+row['revision_id'];path='corpus/'+str(row['page_id'])+'-'+row['revision_id']+'.txt';files[path]=raw
             scope.append({'source_id':sid,'file':path,'sha256':row['body_sha256'],'nodes':nodes,'title':row['title'],'url':row['url'],'batch_document':row['file'],'language':'en'})
+            compact_primary[sid]=primary
             desc,facts=prepare_source(scope[-1],body,primary if r['phase']=='FOUNDATION' else None,set(properties),[[r['phase'],batch_id]],resolution)
             prepared.append(desc);local_facts.extend(facts)
         from .mission_support import human_context
@@ -90,6 +91,15 @@ def export(root,rs,c,sa,batch_id,offset,limit,selection=None,*,mission_id=None,c
             if v and v['wid']==q:labels[q]=v['label_en'] or v['label_fr'] or q
     if index_signature(c['index'])!=human_index_epoch:raise ValueError('Index changed during mesh preparation')
     human['labels']=labels;human['extra_labels_truncated']=len(extra)>2000
+    from . import human_compact_context as compact_context
+    if compact_context.enabled():
+        human['compact_context']=compact_context.enr(root,scope,human_index_epoch,primary_by_source=compact_primary)
+        compact_ids=sorted({r[k] for group in human['compact_context']['groups'].values() for r in group['relations'] for k in ('subject','object')} - set(labels))
+        with closing(sa.db.connect(c['index'])) as wd:
+            for q in compact_ids:
+                v=wd.execute('SELECT wid,label_en,label_fr FROM entity WHERE id=?',(int(q[1:]),)).fetchone()
+                if v and v['wid']==q:labels[q]=v['label_en'] or v['label_fr'] or q
+        if index_signature(c['index'])!=human_index_epoch:raise ValueError('Index changed during compact context preparation')
     files['human_mesh.json']=codec.dumps(human)
     files['data.template.json']=codec.dumps(enr_contract.template(scope))
     files['LIRE_MOI.md']='''# ENR — Découvrir les connaissances
@@ -100,6 +110,8 @@ Consulte preparation.json (sections, champs, liens QID résolus), human_mesh.jso
 
 Remplis data.template.json selon FORMAT_RETOUR.md; le SDK traite les champs mécaniques. Déclare honnêtement les portions non traitées. Construis et valide le ZIP; transmets le fichier de retour.
 '''
+    if 'compact_context' in human:
+        files['LIRE_MOI.md'] += '\nLe contexte compact est une aide de navigation partielle, jamais une preuve du corpus. Il ne change ni les QID autorises ni les faits a extraire; ne pas ignorer un fait du texte parce qu il existe dans cet index. Les qualifications et references completes ne sont pas reproduites.\n'
     files['FORMAT_RETOUR.md']='''# ENR — aide technique (à consulter au moment de construire le retour)
 
 1. `manifest.json` : source_scope fournit les source_id, fichiers et QID permis par source; `properties.json` fournit les PID. Respecter leur sens exact. Le corpus est la seule preuve. Les aides éventuellement présentes (intellectual-context, mesh-definitions, discovery-context, followup, human_mesh) orientent la recherche sans étendre les identités autorisées. Les artères documentaires sont des candidats antérieurs, non des vérités qualifiées. Un PID attesté dans Wikidata ne garantit pas sa projection native.

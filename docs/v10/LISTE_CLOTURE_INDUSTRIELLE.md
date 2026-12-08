@@ -196,3 +196,55 @@ Aucune publication autorisée. Aucune qualification indépendante déclarée.
 - Build Authoring Kit, consolidation Kristal-Manager, MESH 4 500 dossiers,
   MASSIVE, qualification indépendante et admission canonique restent ouverts.
   Aucun changement de standard, partenaire ou mission. Voir MISE_A_JOUR_INDUSTRIELLE_15.md.
+
+## Journal terrain INDUSTRIEL-15 — 8 décembre 2026
+
+- Installation Windows et 6/6 tests ciblés réussis. Pilote réel : 5 000 humains,
+  116 366 assertions, 5 681 152 octets SQLite, 5,512 s ; requête Q42 avec
+  provenance sortante et entrante. Projection simultanée confirmée par les journaux.
+- Rattrapage : 89/89 partitions disponibles au snapshot, 89 000 humains,
+  1 577 030 assertions, 79 126 528 octets SQLite, 84 nouvelles partitions
+  en 147,665 s. INDEX_PARTIAL normal à l'échelle globale. Fichiers non audités
+  indépendamment ; qualification terrain du rattrapage réussie dans ce périmètre.
+
+## INDUSTRIEL-16 — contexte compact de navigation
+
+- Module indépendant de lecture groupée, un snapshot de l'index, limites de
+  40 QID distincts, 12 par groupe, 3 relations par sens, 4 partitions lues,
+  80 relations par paquet. Relations d'entités et localisateurs vérifiés, pas
+  de preuve textuelle indépendante ni de représentation complète des qualificatifs.
+- Branches ENR (human_mesh.json) et MESH (human_compact_context dans le paquet
+  de travail) implémentées sur activation explicite ENCYK_HUMAN_COMPACT_CONTEXT=1.
+  Aucune extension de source_scope, graine approuvée, fusion ou publication.
+  Aucun changement des cinq fichiers épinglés INDUSTRIEL-14 ni de l'index 15.
+- Sept tests ciblés réussis individuellement : quatre avec vrais partenaires
+  et données synthétiques, trois tests d'activation et branchements (contexte
+  simulé pour les deux tests de paquet). Suite globale non rejouée. Qualification
+  Windows, missions réelles enrichies, budget/performance terrain et lecture
+  exhaustive à grande échelle ouverts. Kit, Manager, MESH 4 500 dossiers, MASSIVE,
+  qualification indépendante et admission canonique restent ouverts.
+
+
+## INDUSTRIEL-17 — pertinence primaire et allocation du contexte
+
+- Windows INDUSTRIEL-16 : 7/7 tests réussis ; MESH réel, 12 dossiers
+  inchangés, 5 relations P101 de navigation, 4 partitions de preuves.
+  ENR historique : 10 sources, aperçu tronqué dans le journal transmis ;
+  284 partitions projetées, 89 indexées au relevé. Les ancres secondaires
+  ont fourni du bruit. Qualification ENR complète non établie.
+- Sélection ENR des sujets principaux attestés par le résolveur, sans
+  modifier source_scope. Q5 écarté comme sujet de navigation ENR. Aucun
+  sujet principal inventé si absent de la préparation historique.
+- Distribution des relations par tours entre groupes ; budget maximum de
+  12 partitions pour les adaptateurs MESH/ENR, 4 pour la requête brute.
+  La limite globale et le biais de l'ordre des candidats restent possibles.
+- Aperçu historique en lecture seule, lecture via SDK, validation des
+  empreintes de préparation, sortie JSON complète hors collection.
+- Tests locaux Python 3.13 : 7 tests INDUSTRIEL-16 et 4 INDUSTRIEL-17
+  réussis avec partenaires réels et données synthétiques ; le test de
+  l'aperçu historique simule le retour du SDK. Suite historique complète
+  non rejouée. Aucun changement des modules épinglés INDUSTRIEL-14 ni de
+  l'index 15. Pas de migration de données. Qualification Windows ouverte.
+- Labels MESH, classement sémantique plus fin, évaluation intellectuelle
+  et export ENR réel enrichi restent ouverts ; Kit, Manager, MESH global,
+  MASSIVE, qualification indépendante et admission canonique inchangés.

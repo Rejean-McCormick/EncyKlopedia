@@ -166,7 +166,13 @@ def work(root,branch,limit=30,stage='new',discovery_campaign=None,*,eligible=Non
     slugs={x['topic_slug'] for row in rows for x in row['reference']['historical_plan_references']}
     historical=[t for t in load(science_path)['topics'] if t['slug'] in slugs]
     from .reference_library import pin
-    return {'reference_library':pin(root),'historical_science_topics':historical,'format':'encyk.v10.mesh-work/1','branch':m['branches'][branch],'catalogue_sha256':m['catalogue_sha256'],'items':rows,'stage':stage,'instructions':'Review scope, intellectual nature, dimensions, actual Arketype catalogue and seed evidence. Return a JSON array. Use REVIEWED_SCOPE_ONLY and acquisition_reserve for unresolved acquisition prerequisites; never invent IDs. When citing an actual pinned Arketype reference, optionally include archetype_evidence with library_sha256, path, sha256 and exact quote containing the selected ARK ID. This is a documentary check, not model validation. No native qualification or publication.'}
+    packet={'reference_library':pin(root),'historical_science_topics':historical,'format':'encyk.v10.mesh-work/1','branch':m['branches'][branch],'catalogue_sha256':m['catalogue_sha256'],'items':rows,'stage':stage,'instructions':'Review scope, intellectual nature, dimensions, actual Arketype catalogue and seed evidence. Return a JSON array. Use REVIEWED_SCOPE_ONLY and acquisition_reserve for unresolved acquisition prerequisites; never invent IDs. When citing an actual pinned Arketype reference, optionally include archetype_evidence with library_sha256, path, sha256 and exact quote containing the selected ARK ID. This is a documentary check, not model validation. No native qualification or publication.'}
+    from . import human_compact_context as compact_context
+    if compact_context.enabled():
+        packet['human_compact_context']=compact_context.mesh(root,rows)
+        packet['instructions']+=' Human compact context is partial navigation only, not seed evidence or native identity approval. Do not promote mapping candidates automatically.'
+    return packet
+
 
 def import_definitions(root,source,work_packet=None):
     rows=load(source)
