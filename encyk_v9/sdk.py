@@ -24,13 +24,14 @@ def build(m,files,data):
         if not enr_contract.enabled(m):raise ValueError('Contrat ENR inconnu')
         contract = enr_contract
         data = contract.normalize(m,data)
+        data = contract.merge_local_facts(m,files,data)
     data.update({k:m[k] for k in ('generation_id','mission_id','manifest_sha256','kind')});data.update(format='encyk.v9.return/1',canonical_admissions=0,publication_authorized=False)
     if m['kind']=='ENR':
         properties=set(loads(files['properties.json'])) if contract else None
         for i,f in enumerate(data['facts']):
             try:
                 if contract:
-                    values=contract.validate_fact(f,sources,facets,properties)
+                    values=contract.validate_fact(f,sources,facets,properties,manifest=m)
                     if values[-1]:
                         if 'start_offset' in f:f['original_start_offset']=f['start_offset']
                         f['start_offset']=values[-2]
@@ -51,13 +52,30 @@ def default_return_name(m):
     return mid+'_RETURN.zip'
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['inspect','build','validate','read','locate']);p.add_argument('mission');p.add_argument('--data');p.add_argument('--out');p.add_argument('--source');p.add_argument('--quote');a=p.parse_args();m,files=read_pack(a.mission)
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['inspect','build','validate','read','locate','read-span','read-prepared','read-annex','locate-prepared']);p.add_argument('mission');p.add_argument('--data');p.add_argument('--out');p.add_argument('--source');p.add_argument('--quote');p.add_argument('--start',type=int);p.add_argument('--end',type=int);p.add_argument('--annex-id',type=int);a=p.parse_args();m,files=read_pack(a.mission)
     if a.action=='inspect':print(dumps(m));return
-    if a.action in ('read','locate'):
+    if a.action in ('read','locate','read-span','read-prepared','read-annex','locate-prepared'):
         s=next((x for x in m.get('source_scope',[]) if x['source_id']==a.source),None)
         if not s:raise ValueError('Source hors scope')
         body=files[s['file']].decode('utf8')
+        if a.action in ('read-prepared','read-annex','locate-prepared'):
+            if m.get('reading_view',{}).get('format')!='encyk.enr.reading-view/1':raise ValueError('Vue préparée non épinglée à cette mission; utiliser read')
+            from . import reading_view
+            if sha(body)!=s['sha256']:raise ValueError('Source hash mismatch')
+            view=reading_view.reading(body)
+            if a.action=='read-prepared':print(view['body'],end='');return
+            if a.action=='read-annex':
+                rows=view['annex']
+                if a.annex_id is not None:
+                    rows=[r for r in rows if r['id']==a.annex_id]
+                    if not rows:raise ValueError('Annexe inconnue')
+                print(dumps({'source_id':a.source,'state':view['state'],'annex':rows}));return
+            if not a.quote:raise ValueError('Citation requise')
+            print(dumps(reading_view.locate(view,a.quote,a.start)));return
         if a.action=='read':print(body);return
+        if a.action=='read-span':
+            if a.start is None or a.end is None or not 0<=a.start<a.end<=len(body):raise ValueError('Intervalle Unicode invalide')
+            print(body[a.start:a.end],end='');return
         if not a.quote:raise ValueError('Citation requise')
         offsets=[];start=0
         while True:

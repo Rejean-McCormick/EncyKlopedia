@@ -21,6 +21,7 @@ def human_context(wd, rs, scope):
         result['state']='INDEX_UNAVAILABLE'; return result
     props=sorted(int(p[1:]) for p in MESH_PROPS)
     remaining=4000
+    cache={}
     for s in scope:
         ids=sorted({n['id'] for n in s['nodes'] if QID.fullmatch(n['id'])})
         people=set(ids)&humans; links=set(); truncated=len(ids)>100; unavailable=False
@@ -29,9 +30,14 @@ def human_context(wd, rs, scope):
             for anchor,other in [('subject_id','target_id'),('target_id','subject_id')]:
                 sql=f'SELECT property_id,{other} FROM entity_edge WHERE {anchor}=? AND property_id IN ({",".join("?" for _ in props)}) AND best_rank>0 ORDER BY property_id,{other} LIMIT 31'
                 args=(int(q[1:]),*props)
-                if not any('SEARCH' in str(x[3]) and anchor+'=' in str(x[3]) for x in wd.execute('EXPLAIN QUERY PLAN '+sql,args)):
+                key=(q,anchor)
+                if key not in cache:
+                    indexed=any('SEARCH' in str(x[3]) and anchor+'=' in str(x[3]) for x in wd.execute('EXPLAIN QUERY PLAN '+sql,args))
+                    cache[key]=wd.execute(sql,args).fetchall() if indexed else None
+                rows=cache[key]
+                if rows is None:
                     unavailable=True;continue
-                rows=wd.execute(sql,args).fetchall();truncated |= len(rows)>30
+                truncated |= len(rows)>30
                 for p,n in rows[:30]:
                     v='Q'+str(n)
                     if not QID.fullmatch(v) or not (v in humans or q in humans):continue

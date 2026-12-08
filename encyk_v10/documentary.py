@@ -20,10 +20,13 @@ def export(root,rs,c,sa,batch_id,offset,limit,selection=None,*,mission_id=None,c
         pages={k:v for k,v in pages.items() if 'wiki-en:'+str(v['row']['page_id'])+':'+str(v['row']['revision_id']) in allowed}
     picked=list(pages.values())[offset:offset+limit]
     if not picked:raise ValueError('No documentary source in window')
-    files={};scope=[];properties={};words=0
+    files={};scope=[];properties={};words=0;corpus_bytes=0;prepared=[];local_facts=[]
+    from .preparation import Resolver,prepare_source,VERSION as PREPARATION_VERSION
+    from .workload import fits_next, TARGET_WORDS, UPPER_WORDS, CORPUS_BYTE_CAP, WINDOW_POLICY
     from encyk_v9.references import index_signature
-    human_index_epoch=index_signature(c['index'])
+    human_index_epoch=index_signature(c['index']);wiki_index_epoch=index_signature(c['wiki'])
     with closing(sa.ro(c['wiki'])) as wiki,closing(sa.db.connect(c['index'])) as wd:
+        resolver=Resolver(wiki,wd)
         for t in r['topic_slugs']:
             g=load(batch/'candidate/topics'/t/'graph.json')
             for kp in g['properties']:
@@ -39,28 +42,23 @@ def export(root,rs,c,sa,batch_id,offset,limit,selection=None,*,mission_id=None,c
             row=item['row'];raw=safe(batch,row['file']).read_bytes()
             if codec.sha(raw)!=row['body_sha256']:raise ValueError('Source hash mismatch')
             body=raw.decode('utf8');n=len(body.split())
-            if scope and (words>=70000 or words+n>80500):break
-            if len(raw)>100*1024*1024:raise ValueError('Source exceeds ENR transport limit')
-            words+=n
-            # V9 link discovery rule: exact page/QID index, not similarity of labels.
-            qids=set(item['qids']);titles=list(dict.fromkeys(t.strip().replace(' ','_') for t in re.findall(r'\[\[([^\[\]|#]+)',body) if ':' not in t))[:300]
-            for t in titles:
-                matches=wiki.execute('SELECT DISTINCT q.qid FROM wiki_pages p JOIN wiki_qid q ON q.page_id=p.page_id WHERE p.title=? AND p.ns=0 AND p.redirect=0 LIMIT 2',(t,)).fetchall()
-                if len(matches)==1 and QID.fullmatch(matches[0][0]):qids.add(matches[0][0])
-            nodes=[]
-            for q in sorted(qids):
-                v=wd.execute('SELECT wid,label_en,label_fr FROM entity WHERE id=?',(int(q[1:]),)).fetchone()
-                if v and v['wid']==q:nodes.append({'id':q,'label':v['label_en'] or v['label_fr'] or q})
+            if not fits_next(len(scope),words,corpus_bytes,n,len(raw)):break
+            words+=n;corpus_bytes+=len(raw)
+            nodes,primary,resolution=resolver.source(body,row['page_id'],row['revision_id'],item['qids'])
             sid='wiki-en:'+str(row['page_id'])+':'+row['revision_id'];path='corpus/'+str(row['page_id'])+'-'+row['revision_id']+'.txt';files[path]=raw
             scope.append({'source_id':sid,'file':path,'sha256':row['body_sha256'],'nodes':nodes,'title':row['title'],'url':row['url'],'batch_document':row['file'],'language':'en'})
+            desc,facts=prepare_source(scope[-1],body,primary if r['phase']=='FOUNDATION' else None,set(properties),[[r['phase'],batch_id]],resolution)
+            prepared.append(desc);local_facts.extend(facts)
         from .mission_support import human_context
         human=human_context(wd,rs,scope)
         human['index_signature']=human_index_epoch
-    if index_signature(c['index'])!=human_index_epoch:raise ValueError('Index changed during ENR preparation')
+    if index_signature(c['index'])!=human_index_epoch or index_signature(c['wiki'])!=wiki_index_epoch:raise ValueError('Index changed during ENR preparation')
     if not properties or not scope:raise ValueError('No attested property or source for mission')
     mid=mission_id or 'ENR-'+uuid.uuid4().hex
     if not re.fullmatch(r'ENR-[0-9a-f]{32}',mid):raise ValueError('Invalid mission ID')
     files['properties.json']=codec.dumps(properties)
+    files['preparation.json']=codec.dumps({'format':PREPARATION_VERSION,'authority':'DERIVED_NAVIGATION_NOT_EVIDENCE','sources':prepared})
+    files['local-facts.json']=codec.dumps({'format':'encyk.v10.local-facts/1','facts':local_facts})
     definitions={p.stem:load(p) for p in sorted((batch/'mesh-definitions').glob('*.json'))}
     if definitions:files['mesh-definitions.json']=codec.dumps(definitions)
     if selection:
@@ -80,6 +78,8 @@ def export(root,rs,c,sa,batch_id,offset,limit,selection=None,*,mission_id=None,c
     from .mission_support import add_sdk
     add_sdk(files)
     files['encyk_v9/enr_contract.py']=Path(enr_contract.__file__).read_bytes()
+    from encyk_v9 import reading_view
+    files['encyk_v9/reading_view.py']=Path(reading_view.__file__).read_bytes()
     from .semantic_stock import snapshot
     human['documentary_arteries']=snapshot(root,scope)
     labels={n['id']:n['label'] for s in scope for n in s['nodes']}
@@ -94,21 +94,25 @@ def export(root,rs,c,sa,batch_id,offset,limit,selection=None,*,mission_id=None,c
     files['data.template.json']=codec.dumps(enr_contract.template(scope))
     files['LIRE_MOI.md']='''# ENR — Découvrir les connaissances
 
-Parcours chaque article de bout en bout, par sections et dimensions pertinentes. Recherche les relations, événements, évolutions et contextes significatifs, au-delà du résumé biographique. Extrais et accumule sans arbitrer les versions contradictoires ni rechercher une corroboration externe. Aucun quota.
+Parcours tous les articles par sections. Pour la première lecture, utilise la vue préparée du SDK (voir FORMAT_RETOUR.md) : les références et commentaires sont séparés, jamais supprimés. Consulte les annexes pertinentes; toute partie non traitée reste déclarée. Recherche les relations, événements, évolutions et contextes significatifs, au-delà du résumé. Extrais sans arbitrer les contradictions ni consulter le Web. Aucun quota.
 
-Distingue les faits attestés des propositions : conserve la précision et les qualifications, cite le passage exact du corpus; ne transforme pas une lacune de représentation en affirmation simplifiée.
+Consulte preparation.json (sections, champs, liens QID résolus), human_mesh.json (artères) et properties.json (cadre). local-facts.json contient des faits explicites précompilés : ne les ressaisis pas, elles sont ajoutées mécaniquement. Préserve toute variante attestée. Le corpus original seul fait preuve; cite-le exactement. Distingue faits et propositions, sans simplifier les qualifications.
 
-Utilise human_mesh.json comme ossature de repérage, properties.json comme cadre sémantique et le manifeste comme périmètre. Le corpus seul constitue une preuve. Remplis une copie de data.template.json selon FORMAT_RETOUR.md; le SDK prend en charge les champs mécaniques. Déclare honnêtement les sections ou dimensions non traitées. Construis et valide le ZIP; transmets le fichier de retour.
+Remplis data.template.json selon FORMAT_RETOUR.md; le SDK traite les champs mécaniques. Déclare honnêtement les portions non traitées. Construis et valide le ZIP; transmets le fichier de retour.
 '''
     files['FORMAT_RETOUR.md']='''# ENR — aide technique (à consulter au moment de construire le retour)
 
 1. `manifest.json` : source_scope fournit les source_id, fichiers et QID permis par source; `properties.json` fournit les PID. Respecter leur sens exact. Le corpus est la seule preuve. Les aides éventuellement présentes (intellectual-context, mesh-definitions, discovery-context, followup, human_mesh) orientent la recherche sans étendre les identités autorisées. Les artères documentaires sont des candidats antérieurs, non des vérités qualifiées. Un PID attesté dans Wikidata ne garantit pas sa projection native.
-2. Copier data.template.json vers data.json. Dans `facts`, chaque objet contient source_id, subject_id, predicate, object {type,value}, statement, context, quote. Types object : entity, text, boolean, number, date (YYYY, YYYY-MM ou YYYY-MM-DD). Context : {} uniquement si aucune qualification n'est requise; préserver les qualifications pertinentes. Voir le validateur embarqué pour la forme de time et places. Citation exacte de 5–500 caractères. Le SDK calcule start_offset si la citation est unique; sinon préciser l'offset Unicode zéro-based. Il fournit facets depuis le manifeste si omis (une seule paire). Une identité, relation ou qualification non représentable reste dans proposals (source_id, statement, quote, contexte, réserve et offset si connu); aucune proposition n'est une assertion native.
+2. Copier data.template.json vers data.json. Dans `facts`, chaque objet contient source_id, subject_id, predicate, object {type,value}, statement, context, quote. Types object : entity, text, boolean, number, date (YYYY, YYYY-MM ou YYYY-MM-DD). Context : {} uniquement si aucune qualification n'est requise. Si le sens est exact et les PID disponibles, exprimer les qualifications sous `context: {"qualifiers":[{"predicate":"P580","object":{"type":"date","value":"1990-01-01"}},{"predicate":"P582","object":{"type":"date","value":"1991-12-31"}}]}` (exemple de forme, jamais des données à recopier). Employer les PID selon leur sens, uniquement lorsque la citation les atteste. Les valeurs qualifiantes utilisent les mêmes types et identités autorisées que l'objet principal. Une date complète utilise YYYY-MM-DD, une année reste YYYY; ne jamais compléter une date, supprimer une unité, une incertitude ou un contexte pour réussir la projection. Un entier s'exprime avec type number et une valeur JSON entière. Si un contexte ne peut pas être exprimé exactement par les qualifiers, le garder intégralement dans context (time, places ou autres champs descriptifs), ou dans proposals si l'identité/le PID ne sont pas disponibles. Le projecteur peut différer ces cas sans perte. Citation exacte de 5–500 caractères. Le SDK calcule start_offset si la citation est unique; sinon préciser l'offset Unicode zéro-based. Il fournit facets depuis le manifeste si omis (une seule paire). Une identité, relation ou qualification non représentable reste dans proposals (source_id, statement, quote, contexte, réserve et offset si connu); aucune proposition n'est une assertion native.
+Lecture préparée : `python -m encyk_v9.sdk read-prepared CHEMIN_DU_ZIP --source SOURCE_ID` fournit la vue principale, sans altérer le corpus. Chaque marqueur ⟦ENR-n⟧ renvoie à une référence ou un commentaire original. `python -m encyk_v9.sdk read-annex CHEMIN_DU_ZIP --source SOURCE_ID --annex-id n` fournit le texte exact et ses positions (omettre --annex-id pour toutes les annexes). Ne considérer aucune annexe comme dépourvue de connaissance par défaut. `python -m encyk_v9.sdk locate-prepared CHEMIN_DU_ZIP --source SOURCE_ID --quote CITATION` fournit le quote et start_offset originaux pour un extrait inchangé et unique (option --start pour l'offset dans la vue). Si une citation traverse un marqueur, lire le corpus original, jamais joindre artificiellement deux fragments. Les annexes gardent toute leur valeur documentaire. Une vue n'est pas une preuve ni une garantie de couverture.
+Lecture ciblée facultative : `python -m encyk_v9.sdk read-span CHEMIN_DU_ZIP --source SOURCE_ID --start DEBUT --end FIN` lit exactement un intervalle Unicode de preparation.json, sans modifier le document. Les sections sont un repérage, pas une déclaration de couverture. Les faits locaux épinglés dans local-facts.json sont ajoutés automatiquement, sans supprimer les faits IA. Ne modifie pas ces fichiers; les citations et offsets restent ceux du corpus original.
 3. `coverage` : objet indexé par source_id, déjà préparé. Remplacer chaque state null par processed (traité avec faits), incomplete (partiel), no_relevant_claim (aucun fait pertinent), ou blocked (obstacle); note explique la couverture et les réserves. Ne pas déclarer processed par simple présence d'un fait. Pas de quota. La couverture reste déclarative, jamais qualifiée automatiquement.
 4. Après extraction du SDK, exécuter `python -m encyk_v9.sdk build CHEMIN_DU_ZIP --data data.json` puis `python -m encyk_v9.sdk validate CHEMIN_DU_ZIP --data IDENTIFIANT_RETURN.zip` avec les chemins réels. Le SDK fournit l'enveloppe, le nom et les contrôles de forme. Corriger les erreurs indiquées, ne jamais inventer une preuve. Livrer le ZIP validé. Le logiciel décide de la projection native; les candidats et réserves sont privés, sans admission ni publication.
 '''
-    m={'format':'encyk.v9.pack/1','kind':'ENR','generation_id':'v10-private-'+digest(batch/'receipt.json')[:32],'mission_id':mid,'producer':'EncyKlopedia V10','enr_input_contract':enr_contract.VERSION,'batch_id':batch_id,'batch_receipt_sha256':digest(batch/'receipt.json'),'facets':[[r['phase'],batch_id]],'source_scope':scope,'files':{k:codec.sha(v) for k,v in files.items()},'document_offset':offset,'next_offset':offset+len(scope),'source_words':words,'source_utf8_bytes':sum(len(files[s['file']]) for s in scope),'source_word_budget':{'target':70000,'upper':80500,'article_cap':limit,'oversized_single_source':len(scope)==1 and words>80500},'human_mesh_snapshot_sha256':codec.sha(files['human_mesh.json']),'human_mesh_generation_sha256':human['documentary_arteries']['generation_sha256'],'publication_authorized':False}
+    m={'format':'encyk.v9.pack/1','kind':'ENR','generation_id':'v10-private-'+digest(batch/'receipt.json')[:32],'mission_id':mid,'producer':'EncyKlopedia V10','enr_input_contract':enr_contract.VERSION,'batch_id':batch_id,'batch_receipt_sha256':digest(batch/'receipt.json'),'facets':[[r['phase'],batch_id]],'source_scope':scope,'files':{k:codec.sha(v) for k,v in files.items()},'document_offset':offset,'next_offset':offset+len(scope),'source_words':words,'source_utf8_bytes':sum(len(files[s['file']]) for s in scope),'source_word_budget':{'target':TARGET_WORDS,'upper':UPPER_WORDS,'article_cap':limit,'oversized_single_source':len(scope)==1 and words>UPPER_WORDS,'policy':WINDOW_POLICY,'corpus_byte_cap':CORPUS_BYTE_CAP},'human_mesh_snapshot_sha256':codec.sha(files['human_mesh.json']),'human_mesh_generation_sha256':human['documentary_arteries']['generation_sha256'],'publication_authorized':False}
     from .workload import profile
+    m['preparation']={'format':PREPARATION_VERSION,'sources':len(prepared),'local_facts':len(local_facts),'original_corpus_preserved':True,'wiki_index_signature':wiki_index_epoch}
+    m['reading_view']={'format':reading_view.VERSION,'original_corpus_preserved':True,'mode':'SDK_ON_DEMAND','metrics':[{'source_id':s['source_id'],**reading_view.metrics(reading_view.reading(files[s['file']].decode('utf8')))} for s in scope]}
     m['workload']=profile(files,scope)
     if selection:m['selection_mission_id']=selection
     from .reference_library import pin
@@ -136,7 +140,9 @@ def ingest(root,rs,c,sa,kt,mission,returned):
     if data.get('format')!='encyk.v9.return/1' or any(data.get(k)!=m[k] for k in ('mission_id','generation_id','manifest_sha256','kind')) or type(data.get('canonical_admissions')) is not int or data['canonical_admissions']!=0 or data.get('publication_authorized') is not False:raise ValueError('ENR envelope mismatch')
     from encyk_v9 import enr_contract
     new_contract=enr_contract.enabled(m)
-    if new_contract:data=enr_contract.normalize(m,data)
+    if new_contract:
+        data=enr_contract.normalize(m,data)
+        data=enr_contract.merge_local_facts(m,files,data)
     if not isinstance(data.get('facts'),list) or not isinstance(data.get('coverage'),dict):raise ValueError('Missing facts/coverage')
     dest=root/'documentary-candidates'/mid;pending=root/'documentary-pending'/mid;pending.mkdir(parents=True,exist_ok=True)
     ret=pending/'return.json';logical=codec.sha(codec.dumps(data))
@@ -148,6 +154,7 @@ def ingest(root,rs,c,sa,kt,mission,returned):
         print('Documentary result already built:',dest);return old
     if ret.exists() and codec.sha(codec.dumps(load(ret)))!=logical:raise ValueError('Conflicting pending return; use separate mission')
     if not ret.exists():write(ret,data)
+    if 'preparation' in m and not (pending/'input-return.bin').exists():codec.atomic(pending/'input-return.bin',raw)
     docs={};sources={};facetset={tuple(x) for x in m['facets']}
     for s in m['source_scope']:
         path=safe(batch,s['batch_document']);nodes={n['id'] for n in s['nodes']}
@@ -157,7 +164,7 @@ def ingest(root,rs,c,sa,kt,mission,returned):
     properties=set(codec.loads(files['properties.json']))
     for i,f in enumerate(data['facts']):
         try:
-            values=enr_contract.validate_fact(f,sources,facetset,properties) if new_contract else validation.fact(f,sources,facetset)
+            values=enr_contract.validate_fact(f,sources,facetset,properties,manifest=m) if new_contract else validation.fact(f,sources,facetset)
             # Native V9 may repair a unique exact offset; record it explicitly.
             if values[-1]:approved.append({**f,'start_offset':values[-2],'original_start_offset':f.get('start_offset')})
             else:approved.append(f)
@@ -188,4 +195,5 @@ def ingest(root,rs,c,sa,kt,mission,returned):
     run_cmd([sys.executable,'-B',Path(c['framework'])/'tools/v11/qualify_batch_local.py',pending/'native-cases.json','--output',nr])
     assert_native(nr,{mid})
     receipt={'mission_id':mid,'batch_id':m['batch_id'],'return_logical_sha256':logical,'assertions':report['assertions'],'coverage_status':'DECLARED_NOT_QUALIFIED','deferred':report['deferred']+len(issues),'native_checks':'PASS','publication_authorized':False,'independent_qualification':'NOT_ESTABLISHED','files':{p.relative_to(pending).as_posix():digest(p) for p in pending.rglob('*') if p.is_file() and p.name!='receipt.json' and not any(x.startswith('previous-') for x in p.relative_to(pending).parts)}}
+    if 'preparation' in m:receipt['local_precompiled_facts']=m['preparation']['local_facts']
     write(pending/'receipt.json',receipt);dest.parent.mkdir(exist_ok=True);pending.rename(dest);print('DOCUMENTARY CANDIDATE:',dest);return receipt

@@ -45,7 +45,7 @@ class Industrial2(unittest.TestCase):
         w=f.root/'wiki.sqlite'
         with closing(sqlite3.connect(w)) as db,db:
             db.executescript('CREATE TABLE wiki_pages(page_id INTEGER PRIMARY KEY,latest_revision INTEGER,ns INTEGER,redirect INTEGER);CREATE TABLE wiki_qid(page_id INTEGER,qid TEXT);CREATE INDEX wiki_by_page ON wiki_qid(page_id);INSERT INTO wiki_pages VALUES(10,20,0,0),(11,20,0,0),(99,1,0,0);')
-        r=inventory(f.root,f.rs,w);self.assertEqual(r['current_revision_coverage_declarations'],{'mixed_declarations':1,'blocked':1});self.assertEqual(r['current_revisions_with_enr_return'],2);self.assertEqual(r['current_revisions_without_enr_return'],1)
+        r=inventory(f.root,f.rs,w,measure_missing=True);self.assertEqual(r['current_revision_coverage_declarations'],{'mixed_declarations':1,'blocked':1});self.assertEqual(r['current_revisions_with_enr_return'],2);self.assertEqual(r['current_revisions_without_enr_return'],1)
     def test_workload_actual_bytes_and_pinned_pack(self):
         f=self.fx;path=documentary.export(f.root,f.rs,f.cfg,f.sa,'one',0,2);m,files=sdk.read_pack(path);files.pop('manifest.json');r=profile(files,m['source_scope']);self.assertEqual(m['workload'],r);self.assertEqual(r['corpus_words'],m['source_words']);self.assertEqual(r['payload_utf8_bytes_by_group']['corpus'],m['source_utf8_bytes']);self.assertIsNone(r['token_estimate']);self.assertGreater(r['token_scenarios_by_bytes_per_token']['3'],r['token_scenarios_by_bytes_per_token']['5'])
         q=profile({'a':'é abc'},[{'file':'a'}],tokenizer=('test',lambda text:text.split()));self.assertEqual(q['token_estimate'],2);self.assertEqual(q['payload_uncompressed_bytes'],6)

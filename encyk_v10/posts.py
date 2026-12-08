@@ -210,7 +210,7 @@ def mark_sent(root,rs,lane_no,mid):
 def report(root,rs):
     s=state(root);reconcile(root,rs,s);opts=scopes(root)
     for i,lane in enumerate(s['lanes']):
-        lane['target']=target(s,i);lane['transition']=bool(lane['mission'] and lane['mission']['scope']!=lane['target']);lane['reason']='PAUSED' if not s['active'] else 'PERSPECTIVE_SUSPENDED' if lane['target'] in s.get('suspended',[]) else s.get('reasons',{}).get(str(i+1),'REFILL_REQUIRED')
+        lane['target']=target(s,i);lane['transition']=bool(lane['mission'] and lane['mission']['scope']!=lane['target']);lane['reason']='PAUSED' if not s['active'] else 'PERSPECTIVE_SUSPENDED' if lane['target'] in s.get('suspended',[]) else 'MISSION_OPEN' if lane['mission'] else s.get('reasons',{}).get(str(i+1),'REFILL_REQUIRED')
     available=[]
     for path in sorted((root/'document-campaigns').glob('*/campaign.json')):
         spec=load(path);r=next((x for x in rs if x['batch_id']==spec['batch_id']),None)

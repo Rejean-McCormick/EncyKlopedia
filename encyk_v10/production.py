@@ -10,6 +10,7 @@ HUMAN_PROPS=['P31','P106','P101','P800','P69','P108','P463','P184','P185','P1344
 MESH_PROPS=set(HUMAN_PROPS)-{'P31','P569','P570'}|{'P50','P170','P737','P1412','P135','P136','P361','P527','P921','P22','P25','P26','P40','P3373','P39','P1365','P1366','P1416','P102','P166','P937','P551','P119','P607','P54','P57','P161','P175'}
 QID=re.compile(r'Q[1-9][0-9]*\Z')
 BATCH=re.compile(r'[a-z0-9][a-z0-9-]{0,30}\Z')
+class FoundationExhausted(ValueError):pass
 def load(p):return json.loads(Path(p).read_text(encoding='utf-8-sig'))
 def digest(p):
     with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -115,7 +116,7 @@ def selection(a,c,sa,kt,root,rs):
                         if wd.execute('SELECT 1 FROM entity_edge WHERE subject_id=? AND property_id=31 AND target_id=5 AND best_rank>0 LIMIT 1',(int(q[1:]),)).fetchone():ids.append(q)
                         if len(ids)>=a.limit:break
             from .foundation import fill
-            a._foundation_scan=fill(wd,root,rs,c['index'],seen,ids,a.limit)
+            a._foundation_scan=fill(wd,root,rs,c['index'],seen,ids,a.limit,require_keyset=getattr(a,'_require_indexed_foundation',False))
         ts=[topic('foundation-'+slug,'Human Mesh — FOUNDATION '+slug,ids,HUMAN_PROPS)] if ids else []
     elif a.phase=='MESH':
         # Actual claims from earlier human batches; graph neighbours are candidates for source acquisition, not inferred facts.
@@ -208,7 +209,10 @@ def batch(a,c,sa,kt,root,rs):
         if a.phase!='MASSIVE' and not a.reuse_campaign and set(sel['qids'])&{q for r in rs if a.phase=='MESH' or r['phase']=='FOUNDATION' for q in r['qids']}:raise ValueError('Pending selection overlaps committed batch')
     else:
         ts,source,provenance=selection(a,c,sa,kt,root,rs)
-        if not ts:raise ValueError('No new candidates within selected routes; change scope/budget')
+        if not ts:
+            scan=getattr(a,'_foundation_scan',{})
+            if a.phase=='FOUNDATION' and scan.get('mode')=='INDEXED_KEYSET' and scan.get('exhausted_observed'):raise FoundationExhausted('No new candidates within indexed FOUNDATION routes')
+            raise ValueError('No new candidates within selected routes; change scope/budget')
         write(plan,{'format':'kristalizer.wikidata-topics/1.0','locales':['fr','en'],'topics':ts});sel={'pin':pin,'source':source,'source_provenance':provenance,'qids':sorted({q for t in ts for q in t['seeds']}),'plan_sha256':digest(plan)}
         if a.phase=='FOUNDATION' and not a.reuse_campaign and getattr(a,'_foundation_scan',None):sel['foundation_scan']=a._foundation_scan
         write(saved,sel)
@@ -351,10 +355,20 @@ def main(argv=None):
     g=sub.add_parser('terrain-check');g.add_argument('--config');g.add_argument('--output')
     st=sub.add_parser('station');st.add_argument('--port',type=int,default=8765);st.add_argument('--config')
     stock=sub.add_parser('semantic-stock');stock.add_argument('--output')
-    tick=sub.add_parser('production-tick');tick.add_argument('--config',required=True);tick.add_argument('--inbox');tick.add_argument('--acquire-batch');tick.add_argument('--entity-limit',type=int,default=1000);tick.add_argument('--sel-limit',type=int,default=300);tick.add_argument('--enr-limit',type=int,default=60);tick.add_argument('--output');tick.add_argument('--scan-renamed',action='store_true');tick.add_argument('--apply-active-noise',action='store_true')
+    progress=sub.add_parser('industrial-progress');progress.add_argument('--output')
+    wl=sub.add_parser('enr-workload');wl.add_argument('--mission-id',action='append',required=True);wl.add_argument('--output');wl.add_argument('--historical-article-cap',type=int)
+    tick=sub.add_parser('production-tick');tick.add_argument('--config',required=True);tick.add_argument('--inbox');tick.add_argument('--acquire-batch');tick.add_argument('--auto-foundation',action='store_true');tick.add_argument('--entity-limit',type=int,default=1000);tick.add_argument('--sel-limit',type=int,default=300);tick.add_argument('--enr-limit',type=int,default=60);tick.add_argument('--output');tick.add_argument('--scan-renamed',action='store_true');tick.add_argument('--apply-active-noise',action='store_true')
+    feed=sub.add_parser('foundation-feed-status');feed.add_argument('--config',required=True)
+    fa=sub.add_parser('foundation-acquire');fa.add_argument('--config',required=True);fa.add_argument('--entity-limit',type=int,default=1000);fa.add_argument('--batch-count',type=int,default=1);fa.add_argument('--output')
+    for name in ('human-global-profile','human-global-status','human-global-acquire'):
+        hg=sub.add_parser(name);hg.add_argument('--config',required=True);hg.add_argument('--incoming',type=int,default=5);hg.add_argument('--outgoing',type=int,default=10);hg.add_argument('--output')
+        if name=='human-global-profile':
+            hg.add_argument('--max-windows',type=int);hg.add_argument('--window',type=int,default=512);hg.add_argument('--sql-seconds',type=int,default=120);hg.add_argument('--min-free-gib',type=int,default=20)
+        if name=='human-global-acquire':
+            hg.add_argument('--shard-size',type=int,default=1000);hg.add_argument('--max-shards',type=int);hg.add_argument('--min-free-gib',type=int,default=100)
     rp=sub.add_parser('reproject-enr');rp.add_argument('--config',required=True);rp.add_argument('--mission-id',action='append',required=True);rp.add_argument('--output')
     probe=sub.add_parser('projection-probe');probe.add_argument('--config',required=True);probe.add_argument('--output',required=True)
-    ci=sub.add_parser('corpus-accounting');ci.add_argument('--config',required=True);ci.add_argument('--output');ci.add_argument('--include-human-count',action='store_true')
+    ci=sub.add_parser('corpus-accounting');ci.add_argument('--config',required=True);ci.add_argument('--output');ci.add_argument('--include-human-count',action='store_true');ci.add_argument('--measure-missing',action='store_true',help='Explicit optional bounded SQL counts');ci.add_argument('--sql-seconds',type=int,default=10);ci.add_argument('--cache-dir',help='Local directory for measured source statistics (default: collection/source-statistics)');ci.add_argument('--metadata-only',action='store_true',help='Source metadata only; no collection scan or writer lock')
     rw=sub.add_parser('residual-window');rw.add_argument('--config',required=True);rw.add_argument('--limit',type=int,default=300);rw.add_argument('--after',type=int,default=0);rw.add_argument('--index-signature');rw.add_argument('--output')
     ca=sub.add_parser('cycle-audit');ca.add_argument('--mission-id',action='append',required=True);ca.add_argument('--output',required=True)
     ns=sub.add_parser('noise-sample');ns.add_argument('--batch-id',action='append',required=True);ns.add_argument('--index',required=True);ns.add_argument('--output',required=True);ns.add_argument('--limit',type=int,default=100)
@@ -391,11 +405,32 @@ def main(argv=None):
             if not root.is_dir():raise ValueError('Collection absent')
             with lock(root):result=export(root,receipts(root),a.batch_id,a.index,a.output,a.limit)
             print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd=='foundation-feed-status':
+            from .foundation_feed import status
+            if not root.is_dir():raise ValueError('Collection absent')
+            print(json.dumps(status(root,a.config),ensure_ascii=False,indent=2));return 0
+        if a.cmd in ('human-global-profile','human-global-status','human-global-acquire'):
+            from . import human_global as hg
+            if not root.is_dir():raise ValueError('Collection absent')
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            kw={'incoming':a.incoming,'outgoing':a.outgoing}
+            if a.cmd=='human-global-profile':result=hg.profile(root,a.config,**kw,max_windows=a.max_windows,window=a.window,sql_seconds=a.sql_seconds,min_free_gib=a.min_free_gib)
+            elif a.cmd=='human-global-acquire':result=hg.acquire(root,a.config,**kw,shard_size=a.shard_size,max_shards=a.max_shards,min_free_gib=a.min_free_gib)
+            else:result=hg.status(root,a.config,**kw)
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd=='foundation-acquire':
+            from .foundation_feed import acquire
+            if not root.is_dir():raise ValueError('Collection absent')
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            result=acquire(root,a.config,entity_limit=a.entity_limit,batch_count=a.batch_count)
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
         if a.cmd=='production-tick':
             from .industrial_tick import tick
             if not root.is_dir():raise ValueError('Collection absent')
             if a.output and Path(a.output).exists():raise ValueError('Output exists')
-            result=tick(root,a.config,directory=a.inbox,acquire_batch=a.acquire_batch,entity_limit=a.entity_limit,sel_limit=a.sel_limit,enr_limit=a.enr_limit,scan_renamed=a.scan_renamed,apply_active_noise=a.apply_active_noise)
+            result=tick(root,a.config,directory=a.inbox,acquire_batch=a.acquire_batch,auto_foundation=a.auto_foundation,entity_limit=a.entity_limit,sel_limit=a.sel_limit,enr_limit=a.enr_limit,scan_renamed=a.scan_renamed,apply_active_noise=a.apply_active_noise)
             if a.output:write(a.output,result)
             print(json.dumps(result,ensure_ascii=False,indent=2));return 2 if result.get('inbox',{}).get('failed') or result.get('inbox',{}).get('conflicting_missions') or result.get('inbox',{}).get('invalid_files') else 0
         if a.cmd=='projection-probe':
@@ -426,9 +461,33 @@ def main(argv=None):
             from .corpus_accounting import inventory,foundation_count
             if not root.is_dir():raise ValueError('Collection absent')
             if a.output and Path(a.output).exists():raise ValueError('Output exists')
-            with lock(root):
-                cfg=load(a.config);result=inventory(root,receipts(root),cfg['wiki'])
-                if a.include_human_count:result['foundation']=foundation_count(cfg['index'])
+            from .corpus_statistics import statistics
+            cfg=load(a.config);cache=Path(a.cache_dir) if a.cache_dir else root/'source-statistics'
+            guard(cache,a.config)
+            # Optional global measurements never hold the production writer lock.
+            stats=statistics(cfg['wiki'],'wiki',cache_root=cache,measure_missing=a.measure_missing,seconds=a.sql_seconds)
+            human=foundation_count(cfg['index'],cache_root=cache,measure_missing=a.measure_missing,seconds=a.sql_seconds) if a.include_human_count else None
+            if a.metadata_only:
+                result={'format':'encyk.v10.source-inventory/1','wiki':stats,'direct':statistics(cfg['direct'],'direct') if cfg.get('direct') else None,'publication_authorized':False}
+            else:
+                print('Accounting: acquired and returned revisions (local collection)',file=sys.stderr,flush=True)
+                with lock(root):
+                    result=inventory(root,receipts(root),cfg['wiki'],source_statistics=stats)
+            if human is not None:result['foundation']=human
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd=='enr-workload':
+            from .workload import mission_report
+            if not root.is_dir():raise ValueError('Collection absent')
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            with lock(root):result=mission_report(root,a.mission_id,historical_article_cap=a.historical_article_cap)
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd=='industrial-progress':
+            from .progress import report
+            if not root.is_dir():raise ValueError('Collection absent')
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            with lock(root):result=report(root)
             if a.output:write(a.output,result)
             print(json.dumps(result,ensure_ascii=False,indent=2));return 0
         if a.cmd=='semantic-stock':

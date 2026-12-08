@@ -109,14 +109,43 @@ def return_target(root, path):
     return action, mid, pack
 
 
+class StorageUnavailable(RuntimeError):
+    """A pinned storage path disappeared or no longer identifies the same object."""
+
+
+def storage_guard(root, config=None):
+    """Read-only boundary check. Does not monitor I/O inside a running import."""
+    paths=[Path(root)]
+    if config is not None:paths.append(Path(config))
+    def identity(path):
+        try:
+            st=path.stat()
+        except OSError as e:raise StorageUnavailable('Storage inaccessible: '+str(path)) from e
+        return st.st_dev,st.st_ino
+    pins={path:identity(path) for path in paths}
+    def check():
+        for path,expected in pins.items():
+            if identity(path)!=expected:raise StorageUnavailable('Storage identity changed: '+str(path))
+    return check
+
+
 def import_many(root, paths, config=None):
-    """Independent sequential imports, no new registry or multi-job transaction."""
+    """Independent sequential imports; stop on a detected storage outage."""
     from .production import main
     if not 1 <= len(paths) <= 100:
         raise ValueError('Select 1 to 100 return files')
     rows = []
+    stopped = None
+    try:check=storage_guard(root,config)
+    except StorageUnavailable as exc:stopped=str(exc)
     for path in paths:
         row = {'file': str(path)}
+        if stopped is not None:
+            row.update(state='NOT_ATTEMPTED_STORAGE',error=stopped);rows.append(row);continue
+        try:
+            check()
+        except StorageUnavailable as exc:
+            stopped=str(exc);row.update(state='NOT_ATTEMPTED_STORAGE',error=stopped);rows.append(row);continue
         try:
             action, mid, pack = return_target(root, path)
             row['mission_id'] = mid
@@ -130,5 +159,8 @@ def import_many(root, paths, config=None):
             row['exit_code'] = code
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, BadZipFile) as exc:
             row.update(state='FAILED', error=str(exc))
+        try:check()
+        except StorageUnavailable as exc:
+            stopped=str(exc);row.update(state='OUTCOME_UNCONFIRMED_STORAGE',storage_error=stopped)
         rows.append(row)
-    return {'results': rows, 'failed': sum(r['state'] == 'FAILED' for r in rows), 'publication_authorized': False}
+    return {'results': rows, 'failed': sum(r['state'] != 'IMPORTED_OR_ALREADY_PRESENT' for r in rows), 'storage_interrupted':stopped is not None, 'storage_error':stopped, 'publication_authorized': False}

@@ -1,4 +1,4 @@
-"""Explicit full local index inventory. Read-only source connection, no guessed
+"""Metadata-first local index inventory. Read-only source connection, no guessed
 Wikipedia size, no change to a source, no claim that a returned page is exhaustive.
 """
 from contextlib import closing
@@ -8,12 +8,17 @@ import re,sqlite3
 from encyk_v9.references import index_signature
 from .production import load
 from .semantic_stock import connect,sync
+from .corpus_statistics import statistics,open_source
 
 SID=re.compile(r'wiki-en:([0-9]+):([0-9]+)\Z')
 
 
-def inventory(root,rs,wiki_path):
+def inventory(root,rs,wiki_path,*,source_statistics=None,measure_missing=False,seconds=10):
     path=Path(wiki_path).resolve(strict=True);epoch=index_signature(path)
+    stats=source_statistics if source_statistics is not None else statistics(path,"wiki",measure_missing=measure_missing,seconds=seconds)
+    if stats["index_signature"]!=epoch or stats["kind"]!="wiki":raise ValueError("Statistics source mismatch")
+    total=stats["metrics"]["indexed_main_nonredirect_pages"]["value"]
+    linked=stats["metrics"]["indexed_pages_with_qid"]["value"]
     acquired={};gaps=Counter()
     for r in rs:
         f=root/'batches'/r['batch_id']/'documentary-sources.json'
@@ -36,12 +41,7 @@ def inventory(root,rs,wiki_path):
             match=SID.fullmatch(sid)
             if match:declarations[match.groups()].add(state)
     if conflicts or any(key in acquired and acquired[key]!=h for key,h in returned.items()):raise ValueError('Conflicting page revision evidence')
-    with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=30)) as db:
-        db.execute('PRAGMA query_only=ON')
-        total=db.execute('SELECT count(*) FROM wiki_pages WHERE ns=0 AND redirect=0').fetchone()[0]
-        query='SELECT count(*) FROM wiki_pages p WHERE p.ns=0 AND p.redirect=0 AND EXISTS (SELECT 1 FROM wiki_qid q WHERE q.page_id=p.page_id)'
-        if not any('SEARCH' in r[3] and 'page_id=' in r[3] for r in db.execute('EXPLAIN QUERY PLAN '+query)):raise ValueError('Indexed wiki_qid page lookup required for full inventory')
-        linked=db.execute(query).fetchone()[0]
+    with closing(open_source(path)) as db:
         def current_keys(keys):
             # Chunk exact page lookups, not title similarity and not a second full scan.
             page_ids=sorted({int(k[0]) for k in keys});found=set()
@@ -57,21 +57,14 @@ def inventory(root,rs,wiki_path):
             if len(states)!=1:state_counts['mixed_declarations']+=1
             else:state_counts[next(iter(states))]+=1
     if index_signature(path)!=epoch:raise ValueError('Wiki index changed during inventory')
-    return {'format':'encyk.v10.corpus-accounting/1','wiki_index_signature':epoch,'indexed_main_nonredirect_pages':total,'indexed_pages_with_qid':linked,'indexed_pages_without_qid':total-linked,'current_revisions_acquired':current_acquired,'current_revisions_with_enr_return':current_returned,'current_revisions_not_acquired':total-current_acquired,'current_revisions_without_enr_return':total-current_returned,'current_revision_coverage_declarations':dict(state_counts),'historical_or_outside_acquired_revisions':len(acquired)-current_acquired,'historical_or_outside_returned_revisions':len(returned)-current_returned,'returned_unique_revision_words':words,'document_gaps':dict(gaps),'publication_authorized':False,'note':'Current revision with a return is not exhaustive extraction. Main namespace nonredirect inventory is an index-based upper scope; disambiguation/noise not removed. No extrapolation of full dump words; no unsupported page-without-QID acquisition.'}
+    if total is not None and total<max(current_acquired,current_returned):raise ValueError('Source total below observed current revisions')
+    return {'format':'encyk.v10.corpus-accounting/1','wiki_index_signature':epoch,'indexed_main_nonredirect_pages':total,'indexed_pages_with_qid':linked,'indexed_pages_without_qid':None if total is None or linked is None else total-linked,'current_revisions_acquired':current_acquired,'current_revisions_with_enr_return':current_returned,'current_revisions_not_acquired':None if total is None else total-current_acquired,'current_revisions_without_enr_return':None if total is None else total-current_returned,'current_revision_coverage_declarations':dict(state_counts),'historical_or_outside_acquired_revisions':len(acquired)-current_acquired,'historical_or_outside_returned_revisions':len(returned)-current_returned,'returned_unique_revision_words':words,'document_gaps':dict(gaps),'source_statistics':stats,'publication_authorized':False,'note':'Current revision with a return is not exhaustive extraction. Main namespace nonredirect inventory is an index-based upper scope; disambiguation/noise not removed. No extrapolation of full dump words; no unsupported page-without-QID acquisition.'}
 
 
-def foundation_count(index):
-    path=Path(index).resolve(strict=True);epoch=index_signature(path)
-    sql='SELECT count(DISTINCT subject_id) FROM entity_edge WHERE target_id=5 AND property_id=31 AND best_rank>0'
-    with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=30)) as db:
-        db.execute('PRAGMA query_only=ON')
-        marker=db.execute("SELECT value FROM meta WHERE key='complete'").fetchone()
-        if not marker or str(marker[0]).lower() not in ('1','true'):raise ValueError('Wikidata index incomplete')
-        plan=[str(r[3]) for r in db.execute('EXPLAIN QUERY PLAN '+sql)]
-        if not any('SEARCH' in s and 'target_id=' in s for s in plan):raise ValueError('Indexed inverse human lookup required')
-        n=db.execute(sql).fetchone()[0]
-    if index_signature(path)!=epoch:raise ValueError('Wikidata index changed')
-    return {'indexed_human_subjects':n,'definition':'DISTINCT_P31_Q5_BEST_RANK_POSITIVE','index_signature':epoch,'query_plan':plan}
+def foundation_count(index,*,cache_root=None,measure_missing=False,seconds=10):
+    stats=statistics(index,'wikidata',cache_root=cache_root,measure_missing=measure_missing,seconds=seconds)
+    row=stats['metrics']['indexed_human_subjects']
+    return {'indexed_human_subjects':row['value'],'definition':'DISTINCT_P31_Q5_BEST_RANK_POSITIVE','index_signature':stats['index_signature'],'query_plan':row.get('query_plan',[]),'state':row['state'],'source_statistics':stats}
 
 
 def residual_window(root,wiki_path,limit=300,after=0,epoch=None,scan_budget=10000):

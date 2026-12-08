@@ -36,7 +36,7 @@ def occurrences(m,files,data):
             state,offset=proposal_evidence(obj,sources);sub=pred=target=None
             if kind=='facts':
                 try:
-                    v=enr_contract.validate_fact(obj,sources,facets,props) if enr_contract.enabled(m) else validation.fact(obj,sources,facets)
+                    v=enr_contract.validate_fact(obj,sources,facets,props,manifest=m) if enr_contract.enabled(m) else validation.fact(obj,sources,facets)
                     state='VALIDATED_CANDIDATE';offset=v[-2]
                     if v[2] in ARTERIES and QID.fullmatch(v[1]) and v[3]['type']=='entity' and QID.fullmatch(v[3]['value']):sub,pred,target=v[1],v[2],v[3]['value']
                 except (ValueError,TypeError,KeyError,OverflowError) as e:state='INVALID_FACT:'+str(e)

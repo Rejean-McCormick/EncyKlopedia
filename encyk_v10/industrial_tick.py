@@ -1,6 +1,6 @@
 """Bounded local orchestration, not an autonomous AI or an unbounded scheduler.
 One explicit tick imports available returns, refills the existing workstations,
-and optionally acquires at most one explicitly named FOUNDATION batch.
+and optionally acquires at most one explicit or automatically named FOUNDATION batch.
 """
 from pathlib import Path
 from types import SimpleNamespace
@@ -57,25 +57,46 @@ def inbox(root,directory,config_path,*,scan_renamed=False):
     return {**result,'invalid_files':invalid,'conflicting_missions':conflicts,'originals_preserved':True,'ignored_files':ignored}
 
 
-def tick(root,config_path,*,directory=None,acquire_batch=None,entity_limit=1000,sel_limit=300,enr_limit=60,scan_renamed=False,apply_active_noise=False):
+def tick(root,config_path,*,directory=None,acquire_batch=None,auto_foundation=False,entity_limit=1000,sel_limit=300,enr_limit=60,scan_renamed=False,apply_active_noise=False):
+    if auto_foundation and acquire_batch is not None:raise ValueError('Choose automatic FOUNDATION or explicit batch, not both')
     if acquire_batch is not None and not BATCH.fullmatch(acquire_batch):raise ValueError('Invalid explicit batch ID')
     if type(entity_limit) is not int or not 1<=entity_limit<=100000 or type(sel_limit) is not int or not 1<=sel_limit<=300 or type(enr_limit) is not int or not 1<=enr_limit<=60:raise ValueError('Invalid bounded production budget')
     result={'format':'encyk.v10.industrial-tick/1','publication_authorized':False,'acquired_batch':None}
     if directory is not None:result['inbox']=inbox(root,directory,config_path,scan_renamed=scan_renamed)
+    if result.get('inbox',{}).get('storage_interrupted'):
+        result['reason']='STORAGE_INTERRUPTED';return result
+    check=transfer.storage_guard(root,config_path)
     backend=None
     def provider():
         nonlocal backend
         if backend is None:backend=config(config_path)
         return backend[:2]
     with lock(root):
-        rs=receipts(root);s=posts.state(root)
+        check();rs=receipts(root);s=posts.state(root)
         if not s['active']:
             result['reason']='PAUSED';result['posts']=posts.report(root,rs);return result
+        if auto_foundation and (s['mode']!='CONCENTRATED' or s['concentrated']!='FOUNDATION' or 'FOUNDATION' in s.get('suspended',[])):
+            result['reason']='FOUNDATION_NOT_ACTIVE';result['posts']=posts.report(root,rs);return result
         targets={posts.target(s,i) for i in range(10)}-{''};enrolled={}
         for scope in sorted(targets):
+            check()
             if scope not in s.get('suspended',[]):enrolled.update(posts.enroll_batches(root,rs,scope,sel_limit,enr_limit,apply_active_noise=apply_active_noise))
         result['enrolled']=enrolled;result['renewal']=posts.fill(root,rs,provider)
-        current=posts.report(root,rs)
+        check();current=posts.report(root,rs)
+        if auto_foundation:
+            from . import foundation_feed
+            free=[x for x in current['lanes'] if not x['mission']]
+            if any(result.get('inbox',{}).get(k) for k in ('failed','invalid_files','conflicting_missions')):result['foundation_feed']={'state':'INBOX_REVIEW_REQUIRED','acquired':False}
+            elif not free:result['foundation_feed']={'state':'POSTS_FULL','acquired':False}
+            elif not any(x['reason'] in ('NO_MATCHING_CAMPAIGN','NO_AVAILABLE_WINDOW') for x in free):result['foundation_feed']={'state':'WAITING_FOR_EXISTING_WORK','acquired':False}
+            else:
+                if backend is None:backend=config(config_path)
+                result['foundation_feed']=foundation_feed.step(root,rs,config_path,backend,entity_limit,check)
+                result['acquired_batch']=result['foundation_feed']['batch_id']
+                if result['acquired_batch'] is not None:
+                    check();rs=receipts(root);summarize(root,rs)
+                    result['enrolled'].update(posts.enroll_batches(root,rs,'FOUNDATION',sel_limit,enr_limit,apply_active_noise=apply_active_noise))
+                    check();result['renewal_after_acquisition']=posts.fill(root,rs,provider)
         if acquire_batch is not None and current['open_count']<10:
             if s['mode']!='CONCENTRATED' or s['concentrated']!='FOUNDATION' or 'FOUNDATION' in s.get('suspended',[]):raise ValueError('Bounded auto-acquisition requires active concentrated FOUNDATION')
             # Existing/pending batch IDs resume the same selection; new IDs never
@@ -85,5 +106,5 @@ def tick(root,config_path,*,directory=None,acquire_batch=None,entity_limit=1000,
             a=SimpleNamespace(batch_id=acquire_batch,phase='FOUNDATION',limit=entity_limit,plan=None,reuse_campaign=None,dossier=None)
             result['acquired_batch']=batch(a,c,sa,kt,root,rs)['batch_id'];rs=receipts(root);summarize(root,rs)
             result['enrolled'].update(posts.enroll_batches(root,rs,'FOUNDATION',sel_limit,enr_limit,apply_active_noise=apply_active_noise));result['renewal_after_acquisition']=posts.fill(root,rs,provider)
-        result['posts']=posts.report(root,rs)
+        check();result['posts']=posts.report(root,rs)
     return result

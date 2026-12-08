@@ -76,8 +76,16 @@ class Controller:
             ids=d.get('upload_ids')
             if not isinstance(ids,list) or not 1<=len(ids)<=100:raise ValueError('Select 1 to 100 returns')
             return [a,*(cfg or []),'--output',str(folder/'result.json'),*(['--refill-posts'] if d.get('refill_posts') is True else []),*[v for j in ids for v in ('--file',self.uploaded(j))]]
-        if a=='semantic-stock':return [a,'--output',str(folder/'result.json')]
-        if a=='production-tick':return [a,*needs(),'--output',str(folder/'result.json'),*(['--apply-active-noise'] if d.get('apply_active_noise') is True else [])]
+        if a in ('semantic-stock','industrial-progress'):return [a,'--output',str(folder/'result.json')]
+        if a in ('human-global-profile','human-global-status','human-global-acquire'):
+            args=[a,*needs(),'--incoming',number(d.get('incoming',5),1,1000000),'--outgoing',number(d.get('outgoing',10),1,1000000),'--output',str(folder/'result.json')]
+            if a=='human-global-profile' and d.get('pilot') is True:args+=['--max-windows','10']
+            if a=='human-global-acquire':
+                if d.get('approved') is not True:raise ValueError('Explicit selection approval required')
+                if d.get('pilot') is True:args+=['--max-shards','1']
+            return args
+        if a=='foundation-acquire':return [a,*needs(),'--entity-limit',number(d.get('entity_limit',1000),1,100000),'--batch-count',number(d.get('batch_count',1),1,10),'--output',str(folder/'result.json')]
+        if a=='production-tick':return [a,*needs(),'--output',str(folder/'result.json'),*(['--apply-active-noise'] if d.get('apply_active_noise') is True else []),*(['--auto-foundation','--entity-limit',number(d.get('entity_limit',1000),1,100000),'--sel-limit',number(d.get('sel_limit',300),1,300),'--enr-limit',number(d.get('enr_limit',60),1,60)] if d.get('auto_foundation') is True else [])]
         if a=='terrain-check':return [a,* (cfg or []),'--output',str(folder/'result.json')]
         if a=='mesh-init':return [a]
         if a=='mesh-work':

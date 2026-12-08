@@ -60,7 +60,7 @@ class IndustrialTests(unittest.TestCase):
             w=fx.root/'wiki.sqlite'
             with closing(sqlite3.connect(w)) as db,db:
                 db.executescript('CREATE TABLE wiki_pages(page_id INTEGER PRIMARY KEY,latest_revision INTEGER,ns INTEGER,redirect INTEGER);CREATE TABLE wiki_qid(page_id INTEGER,qid TEXT);CREATE INDEX wiki_by_page ON wiki_qid(page_id);INSERT INTO wiki_pages VALUES(10,20,0,0),(11,21,0,0),(99,1,0,0),(100,1,0,1),(101,1,1,0);INSERT INTO wiki_qid VALUES(10,"Q1"),(11,"Q1"),(11,"Q2");')
-            r=inventory(fx.root,fx.rs,w);self.assertEqual((r['indexed_main_nonredirect_pages'],r['indexed_pages_with_qid'],r['indexed_pages_without_qid'],r['current_revisions_acquired'],r['current_revisions_not_acquired']),(3,2,1,1,2))
+            r=inventory(fx.root,fx.rs,w,measure_missing=True);self.assertEqual((r['indexed_main_nonredirect_pages'],r['indexed_pages_with_qid'],r['indexed_pages_without_qid'],r['current_revisions_acquired'],r['current_revisions_not_acquired']),(3,2,1,1,2))
         finally:fx.tearDown()
 
     def test_reprojection_input_preserves_unstructured_and_invalid(self):
@@ -87,5 +87,5 @@ class IndustrialTests(unittest.TestCase):
             base=Path(tmp);root=base/'collection';root.mkdir();w=base/'wiki.sqlite'
             with closing(sqlite3.connect(w)) as db,db:
                 db.executescript('CREATE TABLE wiki_pages(page_id INTEGER PRIMARY KEY,latest_revision INTEGER,ns INTEGER,redirect INTEGER,title TEXT);CREATE TABLE wiki_qid(page_id INTEGER,qid TEXT);CREATE INDEX wiki_by_page ON wiki_qid(page_id);INSERT INTO wiki_pages VALUES(1,2,0,0,"A"),(2,3,0,0,"B"),(3,4,0,1,"C");INSERT INTO wiki_qid VALUES(1,"Q1");CREATE TABLE meta(key,value);INSERT INTO meta VALUES("complete","1");CREATE TABLE entity_edge(subject_id INTEGER,property_id INTEGER,target_id INTEGER,best_rank INTEGER);CREATE INDEX reverse ON entity_edge(target_id,property_id,subject_id);INSERT INTO entity_edge VALUES(1,31,5,1),(1,31,5,1),(2,31,5,0);')
-            a=residual_window(root,w,1);self.assertEqual(a['candidates'][0]['qids'],['Q1']);b=residual_window(root,w,1,a['next_after_page_id'],a['index_signature']);self.assertEqual(b['candidates'][0]['route'],'NO_QID_REQUIRES_PAGE_ACQUISITION_CONTRACT');self.assertEqual(foundation_count(w)['indexed_human_subjects'],1)
+            a=residual_window(root,w,1);self.assertEqual(a['candidates'][0]['qids'],['Q1']);b=residual_window(root,w,1,a['next_after_page_id'],a['index_signature']);self.assertEqual(b['candidates'][0]['route'],'NO_QID_REQUIRES_PAGE_ACQUISITION_CONTRACT');self.assertEqual(foundation_count(w,measure_missing=True)['indexed_human_subjects'],1)
             with self.assertRaises(ValueError):residual_window(root,w,1,a['next_after_page_id'],'wrong')
