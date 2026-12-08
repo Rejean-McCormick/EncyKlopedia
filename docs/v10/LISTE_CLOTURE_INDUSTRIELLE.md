@@ -131,3 +131,68 @@ Aucune publication autorisée. Aucune qualification indépendante déclarée.
 - INDUSTRIEL-12 : profilage global dérivé sur l'index existant, parcours keyset humain et recherches entrantes/sortantes indexées, déduplication des voisins, rangs, signal contribution, candidats UNESCO distingués, seuils ajustables, rapport et reprise transactionnelle. IMPLÉMENTÉ et tests synthétiques réussis. Aucun comptage global source préalable ni reconstruction d'index. Dénominateur exact à l'épuisement, 13 millions non vérifiés. Nouveau formulaire Station et CLI ; lancement pilote recommandé puis reprise automatique jusqu'à épuisement.
 - Acquisition brute sélectionnée via localisateur et lecteur Skope persistants, partitions gzip, SHA-256 et reprise ; IMPLÉMENTÉ, lecteur simulé en tests ; qualification bzip2 et Windows ouverte. Sélection et réserve réversibles avant acquisition, épinglage de la politique à l'acquisition. Pas de nouvelle projection native, pas de Wikipédia ni d'IA à ce stade. Transformation Kristalizer des partitions, consommation du nouveau socle par MESH/ENR, capacité et performances terrain restent ouvertes. Lots et missions historiques intacts. Voir MISE_A_JOUR_INDUSTRIELLE_12.md.
 - 59 tests industriels (7 nouveaux), 4 ENR, 8 postes : 71 tests ciblés locaux réussis. Régression intégrale et qualification indépendante ouvertes.
+
+
+## Journal terrain INDUSTRIEL-12 — profilage global complet
+
+- Installation Windows : 219 fichiers vérifiés ; 59/59 tests industriels réussis ; backup `C:\mycode\EncyKlopedia\EncyKlopedia_BACKUP_INDUSTRIEL12_wmf2_h3o`.
+- `PROFILE_COMPLETE` confirmé sur dump `wikidata-20260922-all.json.bz2`, index signature `c2fc7f1a98440638069164d5c9ef97657df6492c45a3ddfec050685bc26c62ba`, curseur 141545295. Périmètre sujets Q-item `P31=Q5 best_rank>0` et identifiants admis par le profilage. 13 698 248 humains, 6 786,770 secondes enregistrées, 2 018,4 humains/s. Profilage terrain TERMINÉ.
+- Politique expérimentale 5 entrants OU 10 sortants significatifs OU contribution >0 : 4 076 053 prioritaires, 9 622 195 réserves ; 3 524 497 avec signal contribution, 6 123 596 avec mapping UNESCO candidat. Les signaux ne constituent pas des preuves ni une mesure d'importance.
+- Seuils entrants 1/3/5/10/25/50 : 6201254/2687199/1640818/836050/358977/171117 ; sortants : 11937993/4799144/2160186/440060/26464/2869. Distributions marginales non additives.
+- Acquisition brute globale : PAS ENCORE EXÉCUTÉE dans le journal. Pilote réel Skope recommandé avant extraction exhaustive ; politique et taille de partition épinglées dès le démarrage, aucune modification implicite. Le débit de profilage ne prédit pas celui de lecture bzip2. Transformation native massive, consommation MESH/ENR, régression intégrale et qualification indépendante restent ouvertes.
+- Source terrain : journal PS7 `Pasted text(20261208-014203).txt`, fin `PROFILE_COMPLETE`. Aucun changement logiciel dans cette mise à jour du registre.
+
+## Journal terrain INDUSTRIEL-12 — pilote acquisition Skope
+
+- Pilote réel réussi : 2 000 / 4 076 053 humains sélectionnés, 2 partitions commises, curseur 14702, 35 772 798 octets gzip, durée PS7 15,6328472 s (127,94 humains/s). État ACQUIRING normal au terme du budget de deux partitions. Qualification terrain du pilote : TERMINÉE. Reprise terrain et acquisition exhaustive encore ouvertes.
+- Politique épinglée : 5 entrants OU 10 sortants OU contribution, partitions 1 000 ; dump SHA1 déclaré c5bfd59f16c6cdf906ead1190d99729108e961be, liaison nom/index et SHA1 déclaré sans rehash intégral. Signatures index/localisateur/compression et empreintes Skope présentes dans le rapport. Les fichiers bruts et manifestes n’ont pas été transmis pour audit indépendant.
+- Reprise globale recommandée avec mêmes paramètres, sans --max-shards, réserve disque 100 GiB. Extrapolation du pilote : environ 8,85 h et 72,91 Go gzip pour la population entière, hors manifestes et futurs artefacts ; non représentative, aucune garantie.
+- Acquisition complète, transformation structurelle native, exploitation du socle global par MESH/ENR et qualification indépendante restent ouvertes. Aucun nouveau pack ou changement logiciel.
+
+
+## Journal terrain INDUSTRIEL-12 — acquisition complète (8 décembre 2026)
+
+- `ACQUISITION_COMPLETE` : 4 076 053/4 076 053, 4 077 partitions, 7 307 878 273 octets gzip (6,806 Gio), curseur 141545081. Reprise du pilote confirmée. 4 075 lignes de progression consécutives, sans erreur explicite. Durée totale non mesurée dans ce journal. Source : `Pasted text(20261208-130737).txt`. Originaux non transmis ; qualification indépendante ouverte.
+- Population 13 698 248 profilés, 9 622 195 réserves. Inventaire, sélection et acquisition brute prioritaires TERMINÉS selon les journaux terrain. Aucune mutation canonique ou publication.
+
+## Journal INDUSTRIEL-13 — consommation globale et projection
+
+- Contexte ENR global par requêtes indexées sur le profil achevé et politique épinglée, union des humains des anciens lots, limites existantes, pas d'élargissement de la portée autorisée. IMPLÉMENTÉ, tests locaux réussis. Qualification sur futures missions réelles ouverte.
+- Audit local de partitions reprenable (facultatif ; contrôles également intégrés à la projection) : IMPLÉMENTÉ, corruption et reprise testées. Aucun nouveau scan du dump.
+- Projection par partition via projecteur natif Kristalizer et qualification Framework, vocabulaire structurel élargi, conservation des originaux/réserves, résultats privés séparés. IMPLÉMENTÉ pour pilote, pas de build Kit ni de consolidation. 76 tests ciblés locaux réussis ; 2 contrôles supplémentaires avec vrai code partenaire et données synthétiques (ARK-01 minimale simulée). Qualification Windows et dimensionnement terrain ouverts. Ne pas lancer la projection intégrale avant mesure du coût et de la taille.
+- Restent ouverts : projection massive optimisée sans duplication inutile, intégration MESH intellectuel, MESH 4 500 définitions, MASSIVE, préparation tableaux et tokens, qualification terrain des faits locaux, bilan incrémental, NOISE, consolidation Manager et qualification indépendante. Aucun changement de partenaire ni mission existante.
+
+## Journal terrain INDUSTRIEL-13 et INDUSTRIEL-14 — stockage compact
+
+- INDUSTRIEL-13 Windows : 222 fichiers vérifiés, 64/64 tests industriels réussis ; projection native pilote 2 000 humains, 53 065 assertions, 13 544 différées, 241 811 filtrées, 430 011 671 octets, 122,727 s, deux contrôles natifs PASS. Qualification indépendante ouverte.
+- Mesure terrain INDUSTRIEL-14 : 6/6 reconstructions octet pour octet des trois fichiers redondants ; compression simulée 74 742 419 octets ; sans copies reconstructibles 27 933 870 octets. Pilote physique `PILOT_ROUNDTRIP_PASS`, 30 fichiers identiques reçus inclus, 2 contrôles natifs réussis, 27 963 981 octets au total, 157,884 s. Pilote physique TERMINÉ selon le journal ; fichiers non transmis pour audit indépendant.
+- INDUSTRIEL-14 : nouvelle campagne CLI `human-global-project-compact` avec reprise et restauration individuelle. IMPLÉMENTÉE localement ; 64 tests industriels historiques + 5 nouveaux réussis avec véritables partenaires et données synthétiques. Qualification intégrée Windows, dimensionnement élargi, campagne complète, exploitation compacte MESH/ENR, build Kit, consolidation Manager, MASSIVE, qualification indépendante et admission canonique OUVERTS. Aucune modification de partenaire, de source, de projection historique ou de mission existante. Voir MISE_A_JOUR_INDUSTRIELLE_14.md.
+
+## Journal terrain INDUSTRIEL-14 — qualification intégrée (8 décembre 2026)
+
+- Installation Windows : 6 fichiers vérifiés, 69/69 tests industriels réussis.
+  5 000 humains et 5 partitions commises, 116 366 assertions, 28 708 différées,
+  936 957 538 octets natifs pour 61 171 142 octets compacts, 578,300 s.
+  Dix contrôles natifs réussis (avant et après compactage). État RUNNING normal
+  à la limite du pilote. Source : journal PS7 `Pasted text(20261208-163046).txt`.
+  Qualification intégrée terrain TERMINÉE dans ce périmètre ; projection globale
+  complète non confirmée, fichiers non audités indépendamment. Lancement de la
+  campagne sans limite recommandé précédemment ; aucune preuve de démarrage
+  ni d'achèvement supplémentaire reçue.
+
+## INDUSTRIEL-15 — index opérationnel compact
+
+- Nouveau module indépendant `encyk_v10.human_compact_index` : sync incrémentale,
+  état, requête bornée par QID et preuves natives vérifiées à la consultation.
+  Uniquement préfixe commis, base SQLite séparée, reprise transactionnelle,
+  aucun changement des cinq modules épinglés INDUSTRIEL-14. Pas de mutation
+  de la collection source ni de fusion canonique.
+- Six nouveaux tests locaux sur données synthétiques avec vrais partenaires.
+  Qualification terrain Windows, consommation mémoire, taille/débit de l'index,
+  concurrence réelle avec la projection et exploitation automatique MESH/ENR
+  restent ouvertes. Le module n'indexe pas les cibles des qualificateurs en sens
+  inverse, ni les déclarations différées ou filtrées. Les preuves restent dans
+  les partitions compactes, pas de copie JSON dans l'index.
+- Build Authoring Kit, consolidation Kristal-Manager, MESH 4 500 dossiers,
+  MASSIVE, qualification indépendante et admission canonique restent ouverts.
+  Aucun changement de standard, partenaire ou mission. Voir MISE_A_JOUR_INDUSTRIELLE_15.md.

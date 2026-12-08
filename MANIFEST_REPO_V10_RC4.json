@@ -90,7 +90,7 @@
     "encyk_v10/discovery_context.py": "9748e423ac1bc2ea8b42a1091a32676933747b921494227555ace9cb6aa2d4e4",
     "encyk_v10/document_quality.py": "3a29957c04efbcd87209ea6138c9748913d80db8f43abdda8d34f3367b8da63a",
     "encyk_v10/document_selection.py": "ee248474088f0302e7eff42c951d895dc4233b7a48ffd4a4524c3e850ea2267d",
-    "encyk_v10/documentary.py": "88f89579293d3e1f0a907a64f3e2903e42cf4391a356e19b4347f5821ad6d0e3",
+    "encyk_v10/documentary.py": "9f2ab0234083640a1ee5032565611ac08c8893ce0df6bb43e61bf24de0165190",
     "encyk_v10/dossier_evidence.py": "ba13d4cc4b04615dd2465f07e345cc4025bbb9f1887582c46cc4d38ae63254f3",
     "encyk_v10/dossier_progress.py": "c8eea002e0e2817d27182baabffb74d72db95c758ad458b23ea8da981b4fa9fb",
     "encyk_v10/foundation.py": "1f31ea788f36fff37f041c4214909ad25ce5edb99da8e4cfc59203efe4a1e0ae",
@@ -100,11 +100,11 @@
     "encyk_v10/link_discovery.py": "c705e2f2f3d818259c051cee67342a72df66fa57e1734543ee02a94b5b22473c",
     "encyk_v10/maturation.py": "6eaff7828214a03f12e38ec92fc1719373674940c4e03e1facacc8986f53fc05",
     "encyk_v10/mesh.py": "37f233bf012832680850a326660e649eeb48de86ab9582195f40019220925a41",
-    "encyk_v10/mission_support.py": "d9155b30486e9bce878911acf19ad1f42dbb5e7d9e7e18893f662af6f44b52f1",
+    "encyk_v10/mission_support.py": "9e3043f4de041ac78c48a055e00624f20dd4d90cf41938ad451f02f9cbaada01",
     "encyk_v10/neighbours.py": "a2ee8b9f897641c89ca1e2b0766918f2e35ecb07394e3cea6faeff3ef360eee1",
     "encyk_v10/noise_lifecycle.py": "e5d8c706ff15088ebb814afd02b1c548f9ac4a4349f058975ac9a37f547eafc7",
     "encyk_v10/operations.py": "c6480ec86dfee519f46ad4afa9196f3671bbb975fb601016e9c13124c9c77895",
-    "encyk_v10/production.py": "981fb6c284ec6b9a3d5a819ff6d259a5e9aa72f75fe30cbe977f987c525cffb8",
+    "encyk_v10/production.py": "435dd0f080d342c2ebd97ff3e6f59fa28662bf8b23db8a929192bfd2f22840d8",
     "encyk_v10/reference_library.py": "ad6319b712036e49f599f5e1ded5f97fb464d2de0963606112be93bb90b7d7f6",
     "encyk_v10/refill.py": "2f1378ded1da9c0e721f4db18723ecdafabbe63c606344459df79682d7fa2e07",
     "encyk_v10/repair.py": "d7b5eeb88747b11338d2da46749eaff2fe025fb9767e6536cedfddd1a4350b44",
@@ -187,7 +187,7 @@
     "docs/v10/MISE_A_JOUR_TRANSFERT_UX_1.md": "eeacbe25e86e1b08a385f4f266e707f59000b13f24234f9ea7b13193615a7f6f",
     "docs/v10/AUDIT_CYCLE_001_CAPACITE.json": "dc897e4b7d53b515a410f9004b4983bc86ef3d87dc16cb0d8c8b8ae5e878e39d",
     "docs/v10/AUDIT_CYCLE_001_REJEU.json": "8e30f1fe156544f715c47dd70b055b775cb4e69cfb6c9111f9923843cd7045a0",
-    "docs/v10/LISTE_CLOTURE_INDUSTRIELLE.md": "bfccc7460672ad5ee96f7700a994cd9382e9a4079da6398536954068e318a408",
+    "docs/v10/LISTE_CLOTURE_INDUSTRIELLE.md": "f399d852a9603bf3dc2090ff682f44d7937ea0a6f252953d76fe81a7091cc351",
     "docs/v10/MISE_A_JOUR_INDUSTRIELLE_1.md": "cefc92dc2d4705242d3fa15a3f879efcfe69c1d0a5d0e2dd2fae495fb3862993",
     "docs/v10/MISE_A_JOUR_INDUSTRIELLE_2.md": "ebbc1b6a36f12abe2a8327b10a86a366780c424db6cfbbffc472782ed9fcb680",
     "encyk_v10/corpus_accounting.py": "07ebc6a18ba03f7060ca0a933ebfa4cdd38e8726927f1d0015ae66d34bc81e64",
@@ -221,7 +221,10 @@
     "tests/test_v10_industrial11.py": "b941a715a2afb57daf1e19b48f3892c910ff7af73c43afffb44420af4ad00527",
     "encyk_v10/human_global.py": "0ca7307cf9da902ab5e9f193c4b56a43105a2e5329dc8ee602553a78e7c59f95",
     "tests/test_v10_industrial12.py": "5370f7703c639d71a7a9366ad65d8319b22033dcd76d50e32de8f88f712c6486",
-    "docs/v10/MISE_A_JOUR_INDUSTRIELLE_12.md": "31a5438e2c04643ac0fb89be58b8d03b893de50aa51a974853a237a8efc27e38"
+    "docs/v10/MISE_A_JOUR_INDUSTRIELLE_12.md": "31a5438e2c04643ac0fb89be58b8d03b893de50aa51a974853a237a8efc27e38",
+    "encyk_v10/human_materialize.py": "452a07890d01db12072ae02cd2c2aea2267bd54370b0093304dcba332e14ab80",
+    "tests/test_v10_industrial13.py": "b079893c0536089e52f6866538ca68f539d133f64709cc1e330cbf080ea57527",
+    "docs/v10/MISE_A_JOUR_INDUSTRIELLE_13.md": "1f18dcd39ed9c5c5b97d113f43a0c363613671e26445cf9eb2da6c8bcf9f566c"
   },
   "local_updates": [
     {
@@ -422,6 +425,18 @@
         "encyk_v10/station.html",
         "encyk_v10/station.py",
         "tests/test_v10_industrial12.py"
+      ]
+    },
+    {
+      "id": "RC4-INDUSTRIEL-13",
+      "files": [
+        "docs/v10/LISTE_CLOTURE_INDUSTRIELLE.md",
+        "docs/v10/MISE_A_JOUR_INDUSTRIELLE_13.md",
+        "encyk_v10/documentary.py",
+        "encyk_v10/human_materialize.py",
+        "encyk_v10/mission_support.py",
+        "encyk_v10/production.py",
+        "tests/test_v10_industrial13.py"
       ]
     }
   ]

@@ -50,7 +50,7 @@ def export(root,rs,c,sa,batch_id,offset,limit,selection=None,*,mission_id=None,c
             desc,facts=prepare_source(scope[-1],body,primary if r['phase']=='FOUNDATION' else None,set(properties),[[r['phase'],batch_id]],resolution)
             prepared.append(desc);local_facts.extend(facts)
         from .mission_support import human_context
-        human=human_context(wd,rs,scope)
+        human=human_context(wd,rs,scope,root=root,index_epoch=human_index_epoch)
         human['index_signature']=human_index_epoch
     if index_signature(c['index'])!=human_index_epoch or index_signature(c['wiki'])!=wiki_index_epoch:raise ValueError('Index changed during ENR preparation')
     if not properties or not scope:raise ValueError('No attested property or source for mission')

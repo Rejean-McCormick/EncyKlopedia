@@ -366,6 +366,10 @@ def main(argv=None):
             hg.add_argument('--max-windows',type=int);hg.add_argument('--window',type=int,default=512);hg.add_argument('--sql-seconds',type=int,default=120);hg.add_argument('--min-free-gib',type=int,default=20)
         if name=='human-global-acquire':
             hg.add_argument('--shard-size',type=int,default=1000);hg.add_argument('--max-shards',type=int);hg.add_argument('--min-free-gib',type=int,default=100)
+    for name in ('human-global-audit','human-global-project'):
+        hp=sub.add_parser(name);hp.add_argument('--config',required=True);hp.add_argument('--max-shards',type=int);hp.add_argument('--min-free-gib',type=int,default=100);hp.add_argument('--output')
+    hp=sub.add_parser('human-global-project-compact');hp.add_argument('--config',required=True);hp.add_argument('--max-shards',type=int);hp.add_argument('--min-free-gib',type=int,default=100);hp.add_argument('--level',type=int,choices=range(1,10),default=3);hp.add_argument('--output')
+    hp=sub.add_parser('human-global-compact-restore');hp.add_argument('--part',type=int,required=True);hp.add_argument('--destination',required=True);hp.add_argument('--min-free-gib',type=int,default=100);hp.add_argument('--output')
     rp=sub.add_parser('reproject-enr');rp.add_argument('--config',required=True);rp.add_argument('--mission-id',action='append',required=True);rp.add_argument('--output')
     probe=sub.add_parser('projection-probe');probe.add_argument('--config',required=True);probe.add_argument('--output',required=True)
     ci=sub.add_parser('corpus-accounting');ci.add_argument('--config',required=True);ci.add_argument('--output');ci.add_argument('--include-human-count',action='store_true');ci.add_argument('--measure-missing',action='store_true',help='Explicit optional bounded SQL counts');ci.add_argument('--sql-seconds',type=int,default=10);ci.add_argument('--cache-dir',help='Local directory for measured source statistics (default: collection/source-statistics)');ci.add_argument('--metadata-only',action='store_true',help='Source metadata only; no collection scan or writer lock')
@@ -417,6 +421,19 @@ def main(argv=None):
             if a.cmd=='human-global-profile':result=hg.profile(root,a.config,**kw,max_windows=a.max_windows,window=a.window,sql_seconds=a.sql_seconds,min_free_gib=a.min_free_gib)
             elif a.cmd=='human-global-acquire':result=hg.acquire(root,a.config,**kw,shard_size=a.shard_size,max_shards=a.max_shards,min_free_gib=a.min_free_gib)
             else:result=hg.status(root,a.config,**kw)
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd in ('human-global-audit','human-global-project'):
+            from .human_materialize import run
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            result=run(root,a.config,project=a.cmd=='human-global-project',max_shards=a.max_shards,min_free_gib=a.min_free_gib)
+            if a.output:write(a.output,result)
+            print(json.dumps(result,ensure_ascii=False,indent=2));return 0
+        if a.cmd in ('human-global-project-compact','human-global-compact-restore'):
+            from . import human_compact_campaign as hc
+            if a.output and Path(a.output).exists():raise ValueError('Output exists')
+            if a.cmd=='human-global-project-compact':result=hc.run(root,a.config,max_shards=a.max_shards,min_free_gib=a.min_free_gib,level=a.level)
+            else:result=hc.restore(root,a.part,a.destination,min_free_gib=a.min_free_gib)
             if a.output:write(a.output,result)
             print(json.dumps(result,ensure_ascii=False,indent=2));return 0
         if a.cmd=='foundation-acquire':
